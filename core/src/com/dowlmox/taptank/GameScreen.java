@@ -1,0 +1,105 @@
+package com.dowlmox.taptank;
+
+import com.badlogic.gdx.Gdx;
+import com.badlogic.gdx.Screen;
+import com.badlogic.gdx.graphics.GL20;
+import com.badlogic.gdx.graphics.OrthographicCamera;
+import com.badlogic.gdx.graphics.Texture;
+import com.badlogic.gdx.graphics.g2d.Sprite;
+import com.badlogic.gdx.graphics.g2d.TextureRegion;
+import com.badlogic.gdx.math.Vector3;
+
+/**
+ * Created by User on 11.03.2016.
+ */
+public class GameScreen implements Screen {
+	final TapTank game;
+
+	Texture texture;
+	TextureRegion region;
+	Sprite sprite, arrow;
+	private OrthographicCamera camera;
+	float cursorx, cursory;
+	Battlefield battlefield;
+	Dpad dpad;
+
+	public GameScreen(TapTank game) {
+		this.game = game;
+		camera = new OrthographicCamera();
+		camera.setToOrtho(false, game.SCREEN_WIDTH, game.SCREEN_HEIGHT);
+
+		texture = new Texture(Gdx.files.internal("sprites.png"));
+		region = new TextureRegion(texture, 16, 0, 1, 1);
+		sprite = new Sprite(texture, 0, 0, 16, 16);
+		arrow = new Sprite(texture, 32, 48, 16, 16);
+
+		battlefield = new Battlefield(186, 0, 16, 16, sprite);
+		dpad = new Dpad(64, 64, arrow);
+		cursorx = 0;
+		cursory = 0;
+
+	}
+
+	@Override
+	public void render(float delta) {
+		Gdx.gl.glClearColor(0, 0, 0, 1);
+		Gdx.gl.glClear(GL20.GL_COLOR_BUFFER_BIT);
+		camera.update();
+		game.batch.setProjectionMatrix(camera.combined);
+		game.batch.begin();
+		battlefield.draw(game.batch);
+		dpad.draw(game.batch);
+		game.batch.setColor(1, 0, 0, 1);
+		game.batch.draw(region, 64, 64);
+		game.batch.draw(region, cursorx, cursory);
+		game.batch.setColor(1, 1,1,1);
+		game.batch.end();
+
+		if(Gdx.input.justTouched()) {
+			Vector3 touchPos = new Vector3();
+			touchPos.set(Gdx.input.getX(), Gdx.input.getY(), 0);
+			camera.unproject(touchPos);
+			cursorx = touchPos.x;
+			cursory = touchPos.y;
+			if (touchPos.x > 186) {
+				battlefield.players.first().fire();
+			}
+			int dir = dpad.touch(touchPos);
+			if (dir >= 0) {
+				battlefield.players.first().move(dir);
+			}
+		}
+
+	}
+
+	@Override
+	public void resize(int width, int height) {
+	}
+
+	@Override
+	public void show() {
+	}
+
+	@Override
+	public void hide() {
+	}
+
+	@Override
+	public void pause() {
+	}
+
+	@Override
+	public void resume() {
+	}
+
+	@Override
+	public void dispose() {
+		texture.dispose();
+//		region.dispose();
+//		sprite.dispose();
+//		arrow.dispose();
+//		camera.dispose();
+//		battlefield.dispose();
+//		dpad.dispose();
+	}
+}
