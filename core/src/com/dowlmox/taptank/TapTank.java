@@ -16,21 +16,27 @@ public class TapTank extends ApplicationAdapter {
 	SpriteBatch batch;
 	Texture texture;
 	TextureRegion region;
-	Sprite sprite;
+	Sprite sprite, arrow;
 	private OrthographicCamera camera;
 	int SCREEN_WIDTH = 456;
 	int SCREEN_HEIGHT = 270;
+	float cursorx, cursory;
 	Battlefield battlefield;
+	Dpad dpad;
 
 	@Override
 	public void create () {
 		batch = new SpriteBatch();
 		texture = new Texture(Gdx.files.internal("sprites.png"));
-		region = new TextureRegion(texture, 16, 0, 16, 16);
+		region = new TextureRegion(texture, 16, 0, 1, 1);
 		sprite = new Sprite(texture, 0, 0, 16, 16);
+		arrow = new Sprite(texture, 32, 48, 16, 16);
 		camera = new OrthographicCamera();
 		camera.setToOrtho(false, SCREEN_WIDTH, SCREEN_HEIGHT);
 		battlefield = new Battlefield(16, 16, sprite);
+		dpad = new Dpad(64, 64, arrow);
+		cursorx = 0;
+		cursory = 0;
 	}
 
 	@Override
@@ -41,24 +47,22 @@ public class TapTank extends ApplicationAdapter {
 		batch.setProjectionMatrix(camera.combined);
 		batch.begin();
 		battlefield.draw(batch);
+		dpad.draw(batch);
+		batch.setColor(1, 0, 0, 1);
+		batch.draw(region, 64, 64);
+		batch.draw(region, cursorx, cursory);
+		batch.setColor(1,1,1,1);
 		batch.end();
 		if(Gdx.input.justTouched()) {
 			Vector3 touchPos = new Vector3();
 			touchPos.set(Gdx.input.getX(), Gdx.input.getY(), 0);
 			camera.unproject(touchPos);
-			int dir;
-			if (touchPos.x < SCREEN_WIDTH / 4) {
-				dir = 1;
-			} else if (touchPos.x > SCREEN_WIDTH * 3 / 4) {
-				dir = 3;
-			} else {
-				if (touchPos.y > SCREEN_HEIGHT / 2) {
-					dir = 0;
-				} else {
-					dir = 2;
-				}
+			cursorx = touchPos.x;
+			cursory = touchPos.y;
+			int dir = dpad.touch(touchPos);
+			if (dir >= 0) {
+				battlefield.players.first().move(dir);
 			}
-			battlefield.players.first().move(dir);
 		}
 	}
 }
