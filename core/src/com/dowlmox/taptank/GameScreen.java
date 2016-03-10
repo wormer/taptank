@@ -17,7 +17,7 @@ public class GameScreen implements Screen {
 
 	Texture texture;
 	TextureRegion region;
-	Sprite sprite, arrow;
+	Sprite sprite, sprite2, arrow;
 	private OrthographicCamera camera;
 	float cursorx, cursory;
 	Battlefield battlefield;
@@ -31,9 +31,10 @@ public class GameScreen implements Screen {
 		texture = new Texture(Gdx.files.internal("sprites.png"));
 		region = new TextureRegion(texture, 16, 0, 1, 1);
 		sprite = new Sprite(texture, 0, 0, 16, 16);
+		sprite2 = new Sprite(texture, 0, 16, 16, 16);
 		arrow = new Sprite(texture, 32, 48, 16, 16);
 
-		battlefield = new Battlefield(186, 0, 16, 16, sprite);
+		battlefield = new Battlefield(186, 0, 16, 16, sprite, sprite2);
 		dpad = new Dpad(64, 64, arrow);
 		cursorx = 0;
 		cursory = 0;
@@ -69,7 +70,7 @@ public class GameScreen implements Screen {
 				battlefield.players.first().move(dir);
 			}
 		}
-
+		battlefield.update(delta);
 	}
 
 	@Override

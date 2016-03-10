@@ -13,13 +13,13 @@ public class Battlefield {
 	int width, height;
 	Array<Player> players;
 
-	public Battlefield(int x, int y, int width, int height, TextureRegion tank) {
+	public Battlefield(int x, int y, int width, int height, TextureRegion tank, TextureRegion missile) {
 		this.x = x;
 		this.y = y;
 		this.width = width;
 		this.height = height;
 		players = new Array<Player>();
-		Player player = new Player(this, tank);
+		Player player = new Player(this, tank, missile);
 		player.move_to(10, 10);
 		players.add(player);
 
@@ -35,6 +35,12 @@ public class Battlefield {
 	public void draw(SpriteBatch batch) {
 		for (Player player: players) {
 			player.draw(x, y, batch);
+		}
+	}
+
+	public void update(float delta) {
+		for (Player player: players) {
+			player.update(delta);
 		}
 	}
 }
