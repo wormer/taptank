@@ -68,8 +68,8 @@ public class Player {
 		}
 	}
 
-	public void draw(SpriteBatch batch) {
-		batch.draw(tank, x*16, y*16, 8, 8, 16, 16, 1f, 1f, dir*90);
+	public void draw(int offsetX, int offsetY, SpriteBatch batch) {
+		batch.draw(tank, offsetX+x*16, offsetY+y*16, 8, 8, 16, 16, 1f, 1f, dir*90);
 //		sprite.setPosition(x*16, y*16);
 //		sprite.setRotation(dir*90);
 //		sprite.draw(batch);

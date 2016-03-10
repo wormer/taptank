@@ -9,10 +9,13 @@ import com.badlogic.gdx.utils.Array;
  * Created by User on 03.03.2016.
  */
 public class Battlefield {
+	int x, y;
 	int width, height;
 	Array<Player> players;
 
-	public Battlefield(int width, int height, TextureRegion tank) {
+	public Battlefield(int x, int y, int width, int height, TextureRegion tank) {
+		this.x = x;
+		this.y = y;
 		this.width = width;
 		this.height = height;
 		players = new Array<Player>();
@@ -31,7 +34,7 @@ public class Battlefield {
 
 	public void draw(SpriteBatch batch) {
 		for (Player player: players) {
-			player.draw(batch);
+			player.draw(x, y, batch);
 		}
 	}
 }
