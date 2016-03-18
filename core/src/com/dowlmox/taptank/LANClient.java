@@ -1,0 +1,100 @@
+package com.dowlmox.taptank;
+
+import com.badlogic.gdx.Gdx;
+import com.badlogic.gdx.Net.Protocol;
+import com.badlogic.gdx.net.Socket;
+import com.badlogic.gdx.net.SocketHints;
+import com.badlogic.gdx.utils.GdxRuntimeException;
+
+import java.io.BufferedReader;
+import java.io.IOException;
+import java.io.InputStreamReader;
+import java.net.Inet4Address;
+import java.net.InetAddress;
+import java.net.NetworkInterface;
+import java.net.SocketException;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.Enumeration;
+import java.util.List;
+
+/**
+ * Created by User on 13.03.2016.
+ */
+public class LANClient {
+	Socket client;
+	public List<String> get_ip() {
+		// The following code loops through the available network interfaces
+		// Keep in mind, there can be multiple interfaces per device, for example
+		// one per NIC, one per active wireless and the loopback
+		// In this case we only care about IPv4 address ( x.x.x.x format )
+		List<String> addresses = new ArrayList<String>();
+		try {
+			Enumeration<NetworkInterface> interfaces = NetworkInterface.getNetworkInterfaces();
+			for(NetworkInterface ni : Collections.list(interfaces)){
+				for(InetAddress address : Collections.list(ni.getInetAddresses()))
+				{
+					if(address instanceof Inet4Address){
+						addresses.add(address.getHostAddress());
+					}
+				}
+			}
+		} catch (SocketException e) {
+			e.printStackTrace();
+		}
+		return addresses;
+	}
+
+	public void scan_lan() {
+		for (String base_ip: this.get_ip()) {
+			if (base_ip == "127.0.0.1" || base_ip == "localhost") {
+				continue;
+			}
+			Gdx.app.log("scanlan", "baseIP = "+base_ip);
+			String[] parts = base_ip.split("[.]");
+			Gdx.app.log("scanlan", "parts len = " + parts.length);
+			for (int b=0; b<=255; b++) {
+				String ip = parts[0] + "." + parts[1] + "." + parts[2] + "." + String.valueOf(b);
+				Gdx.app.log("scanlan", "scanIP = "+ip);
+				if (this.connect(ip)) {
+					this.send("ping");
+				}
+			}
+		}
+	}
+	public boolean connect(String ip) {
+		// create the client send a message, then wait for the
+		// server to reply
+		SocketHints hints = new SocketHints();
+		if (client != null && client.isConnected()) {
+			client.dispose();
+		}
+		client = null;
+		hints.connectTimeout = 10;
+		try {
+			client = Gdx.net.newClientSocket(Protocol.TCP, ip, 9999, hints);
+		} catch (GdxRuntimeException e) {
+			return false;
+		}
+		return true;
+	}
+	public void send(String line) {
+		if (client != null && client.isConnected()) {
+			try {
+				client.getOutputStream().write((line + "\n").getBytes());
+			} catch (IOException e) {
+				Gdx.app.log("lan", "client send fail", e);
+			}
+		}
+	}
+	public void receive() {
+		if (client != null && client.isConnected()) {
+			try {
+				String response = new BufferedReader(new InputStreamReader(client.getInputStream())).readLine();
+				Gdx.app.log("lan", "client receive" + response);
+			} catch (IOException e) {
+				Gdx.app.log("lan", "client receive fail", e);
+			}
+		}
+	}
+}

@@ -17,12 +17,16 @@ import com.badlogic.gdx.math.Vector3;
 public class TapTank extends Game {
 	SpriteBatch batch;
 	public BitmapFont font;
+	public LANServer server;
+	public LANClient client;
 	int SCREEN_WIDTH = 456;
 	int SCREEN_HEIGHT = 270;
 
 	public void create () {
 		batch = new SpriteBatch();
 		font = new BitmapFont();
+		server = new LANServer();
+		client = new LANClient();
 		this.setScreen(new MainMenuScreen(this));
 	}
 
