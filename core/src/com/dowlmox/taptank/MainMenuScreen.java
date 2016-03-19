@@ -15,6 +15,7 @@ public class MainMenuScreen implements Screen {
 	final TapTank game;
 	OrthographicCamera camera;
 	List<String> ips;
+	List<String> servers;
 
 	public MainMenuScreen(final TapTank game) {
 		this.game = game;
@@ -25,7 +26,7 @@ public class MainMenuScreen implements Screen {
 
 	@Override
 	public void render(float delta) {
-		Gdx.gl.glClearColor(0, 0, 0.2f, 1);
+		Gdx.gl.glClearColor(0, 0, 0, 1);
 		Gdx.gl.glClear(GL20.GL_COLOR_BUFFER_BIT);
 
 		camera.update();
@@ -33,22 +34,51 @@ public class MainMenuScreen implements Screen {
 
 		game.batch.begin();
 		for (int i=0; i<ips.size(); i++) {
-			game.font.draw(game.batch, "server -> "+ips.get(i), 0, 150-i*12);
+			game.font.draw(game.batch, "your ip: "+ips.get(i), 0, game.SCREEN_HEIGHT-i*12);
 		}
-		game.font.draw(game.batch, "client ->", game.SCREEN_WIDTH/2, 150);
+		if (game.server.is_running()) {
+			game.font.draw(game.batch, "server running", 0, 12);
+		} else {
+			game.font.draw(game.batch, "start server", 0, 12);
+		}
+		if (servers != null) {
+			game.font.draw(game.batch, "local servers:", game.SCREEN_WIDTH / 2, game.SCREEN_HEIGHT);
+			for (int i = 0; i < servers.size(); i++) {
+				game.font.draw(game.batch, "ip: " + servers.get(i), game.SCREEN_WIDTH / 2, game.SCREEN_HEIGHT - 12 - i * 12);
+			}
+		}
+		game.font.draw(game.batch, "connect to server", game.SCREEN_WIDTH/2, 12);
 		game.batch.end();
 
-		if (Gdx.input.isTouched()) {
+		if (Gdx.input.justTouched()) {
 			Vector3 touchPos = new Vector3();
 			touchPos.set(Gdx.input.getX(), Gdx.input.getY(), 0);
 			camera.unproject(touchPos);
 			if (touchPos.x > game.SCREEN_WIDTH / 2) {
-				game.client.scan_lan();
+				if (touchPos.y > game.SCREEN_HEIGHT / 2) {
+					servers = null;
+					Gdx.app.log("servers", "1:"+String.valueOf(servers));
+					new Thread(new Runnable() {
+						@Override
+						public void run() {
+							servers = game.client.scan_lan();
+							Gdx.app.log("servers","3:"+String.valueOf(servers));
+						}
+					}).start();
+				} else {
+					game.client.connect("127.0.0.1");
+					game.setScreen(new GameScreen(game));
+					dispose();
+				}
 			} else {
-				game.server.run();
+				if (touchPos.y < game.SCREEN_HEIGHT / 2) {
+					if (game.server.is_running()) {
+						game.server.stop();
+					} else {
+						game.server.run();
+					}
+				}
 			}
-			game.setScreen(new GameScreen(game));
-			dispose();
 		}
 	}
 

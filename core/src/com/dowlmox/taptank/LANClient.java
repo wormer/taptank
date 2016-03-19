@@ -45,22 +45,26 @@ public class LANClient {
 		return addresses;
 	}
 
-	public void scan_lan() {
+	public List<String> scan_lan() {
+		List<String> servers = new ArrayList<String>();
 		for (String base_ip: this.get_ip()) {
-			if (base_ip == "127.0.0.1" || base_ip == "localhost") {
+			if (base_ip.equals("127.0.0.1") || base_ip.equals("localhost")) {
+				if (this.connect(base_ip)) {
+					this.send("ping");
+					servers.add(base_ip);
+				}
 				continue;
 			}
-			Gdx.app.log("scanlan", "baseIP = "+base_ip);
 			String[] parts = base_ip.split("[.]");
-			Gdx.app.log("scanlan", "parts len = " + parts.length);
 			for (int b=0; b<=255; b++) {
 				String ip = parts[0] + "." + parts[1] + "." + parts[2] + "." + String.valueOf(b);
-				Gdx.app.log("scanlan", "scanIP = "+ip);
 				if (this.connect(ip)) {
 					this.send("ping");
+					servers.add(ip);
 				}
 			}
 		}
+		return servers;
 	}
 	public boolean connect(String ip) {
 		// create the client send a message, then wait for the

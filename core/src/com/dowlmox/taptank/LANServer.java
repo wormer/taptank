@@ -7,6 +7,7 @@ import com.badlogic.gdx.net.ServerSocket;
 import com.badlogic.gdx.net.ServerSocketHints;
 import com.badlogic.gdx.net.Socket;
 import com.badlogic.gdx.net.SocketHints;
+import com.badlogic.gdx.utils.GdxRuntimeException;
 
 import java.io.BufferedReader;
 import java.io.IOException;
@@ -24,25 +25,43 @@ import java.util.List;
  * Created by User on 12.03.2016.
  */
 public class LANServer {
+	private ServerSocket server;
 
+	public LANServer() {
+		server = null;
+	}
+	public boolean is_running() {
+		return server != null;
+	}
+	public void stop() {
+		server.dispose();
+		server = null;
+	}
 	public void run() {
-		// setup a server thread where we wait for incoming connections
-		// to the server
+		if (server != null) return;
 		new Thread(new Runnable() {
 			@Override
 			public void run() {
 				ServerSocketHints hints = new ServerSocketHints();
 				hints.acceptTimeout = 0;
-				ServerSocket server = Gdx.net.newServerSocket(Protocol.TCP, 9999, hints);
-				// wait for the next client connection
-				Socket client = server.accept(null);
-				// read message and send it back
-				try {
-					String message = new BufferedReader(new InputStreamReader(client.getInputStream())).readLine();
-					Gdx.app.log("PingPongSocketExample", "got client message: " + message);
-					client.getOutputStream().write("welcome\n".getBytes());
-				} catch (IOException e) {
-					Gdx.app.log("PingPongSocketExample", "an error occured", e);
+				server = Gdx.net.newServerSocket(Protocol.TCP, 9999, hints);
+				Socket client;
+				while(is_running()) {
+					client = null;
+					try {
+						client = server.accept(null);
+					} catch (GdxRuntimeException e) {
+						Gdx.app.log("what", "accepts=false");
+					}
+					if (client != null) {
+						try {
+							String message = new BufferedReader(new InputStreamReader(client.getInputStream())).readLine();
+							Gdx.app.log("PingPongSocketExample", "got client message: " + message);
+							client.getOutputStream().write("welcome\n".getBytes());
+						} catch (IOException e) {
+							Gdx.app.log("PingPongSocketExample", "an error occured", e);
+						}
+					}
 				}
 			}
 		}).start();
