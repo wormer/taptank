@@ -26,18 +26,27 @@ import java.util.List;
  */
 public class LANServer {
 	private ServerSocket server;
+	private String name;
+	private List<Socket> clients;
 
 	public LANServer() {
 		server = null;
+		clients = new ArrayList<Socket>();
 	}
 	public boolean is_running() {
 		return server != null;
 	}
-	public void stop() {
-		server.dispose();
-		server = null;
+
+	public List<String> get_clients() {
+		List<String> names = new ArrayList<String>();
+		for (Socket client: clients) {
+			names.add(client.getRemoteAddress());
+		}
+		return names;
 	}
-	public void run() {
+
+	public void run(String server_name) {
+		this.name = server_name;
 		if (server != null) return;
 		new Thread(new Runnable() {
 			@Override
@@ -45,71 +54,74 @@ public class LANServer {
 				ServerSocketHints hints = new ServerSocketHints();
 				hints.acceptTimeout = 0;
 				server = Gdx.net.newServerSocket(Protocol.TCP, 9999, hints);
-				Socket client;
-				while(is_running()) {
-					client = null;
-					try {
-						client = server.accept(null);
-					} catch (GdxRuntimeException e) {
-						Gdx.app.log("what", "accepts=false");
-					}
-					if (client != null) {
-						try {
-							String message = new BufferedReader(new InputStreamReader(client.getInputStream())).readLine();
-							Gdx.app.log("PingPongSocketExample", "got client message: " + message);
-							client.getOutputStream().write("welcome\n".getBytes());
-						} catch (IOException e) {
-							Gdx.app.log("PingPongSocketExample", "an error occured", e);
-						}
-					}
-				}
+				register_new_clients();
 			}
 		}).start();
 	}
 
-	public void listen() {
-		new Thread(new Runnable(){
-			@Override
-			public void run() {
-				ServerSocketHints serverSocketHint = new ServerSocketHints();
-				// 0 means no timeout.  Probably not the greatest idea in production!
-				serverSocketHint.acceptTimeout = 0;
-				// Create the socket server using TCP protocol and listening on 9021
-				// Only one app can listen to a port at a time, keep in mind many ports are reserved
-				// especially in the lower numbers ( like 21, 80, etc )
-				ServerSocket serverSocket = Gdx.net.newServerSocket(Protocol.TCP, 9021, serverSocketHint);
-				// Loop forever
-				while(true){
-					// Create a socket
-					Socket socket = serverSocket.accept(null);
-					// Read data from the socket into a BufferedReader
-					BufferedReader buffer = new BufferedReader(new InputStreamReader(socket.getInputStream()));
-					try {
-						// Read to the next newline (\n) and display that text on labelMessage
-						Gdx.app.debug("socket", buffer.readLine());
-					} catch (IOException e) {
-						e.printStackTrace();
-					}
-				}
-			}
-		}).start(); // And, start the thread running
+	public void stop() {
+		clients.clear();
+		server.dispose();
+		server = null;
 	}
 
-	public void send() {
-		// When the button is clicked, get the message text or create a default string value
-		String textToSend = new String();
-		textToSend = "Doesn't say much but likes clicking buttons\n";
-		SocketHints socketHints = new SocketHints();
-		// Socket will time our in 4 seconds
-		socketHints.connectTimeout = 4000;
-		//create the socket and connect to the server entered in the text box ( x.x.x.x format ) on port 9021
-		String ipaddress = "127.0.0.1";
-		Socket socket = Gdx.net.newClientSocket(Protocol.TCP, ipaddress, 9021, socketHints);
+	private void register_new_clients(){
+		Socket client;
+		while(is_running()) {
+			client = null;
+			try {
+				client = server.accept(null);
+			} catch (GdxRuntimeException e) {
+				Gdx.app.log("lan", "server is dead");
+			}
+			if (client != null) {
+				add_client(client);
+			}
+		}
+	}
+
+	private void add_client(Socket client) {
+		clients.add(client);
+		listen_to_client(client);
+	}
+
+	private void send(Socket client, String message) {
 		try {
-			// write our entered message to the stream
-			socket.getOutputStream().write(textToSend.getBytes());
+			client.getOutputStream().write((message + "\n").getBytes());
 		} catch (IOException e) {
+			Gdx.app.log("lan", "server out error:", e);
 			e.printStackTrace();
 		}
+	}
+
+	private void listen_to_client(final Socket client) {
+		Gdx.app.log("lan", "listening to client: " + client.getRemoteAddress());
+		new Thread(new Runnable() {
+			@Override
+			public void run() {
+				BufferedReader in = new BufferedReader(new InputStreamReader(client.getInputStream()));
+				String message;
+				try {
+					while((message = in.readLine()) != null) {
+						Gdx.app.log("lan", "server in: " + message);
+						switch (message.charAt(0)) {
+							case 'p':
+								send(client, name);
+								break;
+							case 'h':
+								send(client, "registered");
+								break;
+							case 'b':
+								send(client, "unregistered");
+								break;
+						}
+					}
+				} catch (IOException e) {
+					Gdx.app.log("lan", "server in error:", e);
+				}
+				Gdx.app.log("lan", "listened to client: " + client.getRemoteAddress());
+				clients.remove(client);
+			}
+		}).start();
 	}
 }

@@ -50,25 +50,24 @@ public class LANClient {
 		for (String base_ip: this.get_ip()) {
 			if (base_ip.equals("127.0.0.1") || base_ip.equals("localhost")) {
 				if (this.connect(base_ip)) {
+					listen();
 					this.send("ping");
 					servers.add(base_ip);
 				}
 				continue;
 			}
-			String[] parts = base_ip.split("[.]");
-			for (int b=0; b<=255; b++) {
-				String ip = parts[0] + "." + parts[1] + "." + parts[2] + "." + String.valueOf(b);
-				if (this.connect(ip)) {
-					this.send("ping");
-					servers.add(ip);
-				}
-			}
+//			String[] parts = base_ip.split("[.]");
+//			for (int b=0; b<=255; b++) {
+//				String ip = parts[0] + "." + parts[1] + "." + parts[2] + "." + String.valueOf(b);
+//				if (this.connect(ip)) {
+//					this.send("ping");
+//					servers.add(ip);
+//				}
+//			}
 		}
 		return servers;
 	}
 	public boolean connect(String ip) {
-		// create the client send a message, then wait for the
-		// server to reply
 		SocketHints hints = new SocketHints();
 		if (client != null && client.isConnected()) {
 			client.dispose();
@@ -87,18 +86,25 @@ public class LANClient {
 			try {
 				client.getOutputStream().write((line + "\n").getBytes());
 			} catch (IOException e) {
-				Gdx.app.log("lan", "client send fail", e);
+				Gdx.app.log("lan", "client out error:", e);
 			}
 		}
 	}
-	public void receive() {
-		if (client != null && client.isConnected()) {
-			try {
-				String response = new BufferedReader(new InputStreamReader(client.getInputStream())).readLine();
-				Gdx.app.log("lan", "client receive" + response);
-			} catch (IOException e) {
-				Gdx.app.log("lan", "client receive fail", e);
+	public void listen() {
+		Gdx.app.log("lan", "listening to server: " + client.getRemoteAddress());
+		new Thread(new Runnable() {
+			@Override
+			public void run() {
+				BufferedReader in = new BufferedReader(new InputStreamReader(client.getInputStream()));
+				String message;
+				try {
+					while ((message = in.readLine()) != null) {
+						Gdx.app.log("lan", "client in: " + message);
+					}
+				} catch (IOException e) {
+					Gdx.app.log("lan", "client closed");
+				}
 			}
-		}
+		}).start();
 	}
 }

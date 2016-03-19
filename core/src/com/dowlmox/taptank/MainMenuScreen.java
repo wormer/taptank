@@ -16,6 +16,7 @@ public class MainMenuScreen implements Screen {
 	OrthographicCamera camera;
 	List<String> ips;
 	List<String> servers;
+	List<String> clients;
 
 	public MainMenuScreen(final TapTank game) {
 		this.game = game;
@@ -38,6 +39,10 @@ public class MainMenuScreen implements Screen {
 		}
 		if (game.server.is_running()) {
 			game.font.draw(game.batch, "server running", 0, 12);
+			clients = game.server.get_clients(); // FIXME: UPDATE each second;
+			for (int i=0; i<clients.size(); i++) {
+				game.font.draw(game.batch, "client: "+clients.get(i), 0, 24 + i*12);
+			}
 		} else {
 			game.font.draw(game.batch, "start server", 0, 12);
 		}
@@ -75,7 +80,7 @@ public class MainMenuScreen implements Screen {
 					if (game.server.is_running()) {
 						game.server.stop();
 					} else {
-						game.server.run();
+						game.server.run("taptank");
 					}
 				}
 			}
