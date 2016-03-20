@@ -21,52 +21,13 @@ import java.util.List;
 /**
  * Created by User on 13.03.2016.
  */
+interface LANCaller {
+	void client_received(LANClient client, String message);
+}
+
 public class LANClient {
 	Socket client;
-	public List<String> get_ip() {
-		// The following code loops through the available network interfaces
-		// Keep in mind, there can be multiple interfaces per device, for example
-		// one per NIC, one per active wireless and the loopback
-		// In this case we only care about IPv4 address ( x.x.x.x format )
-		List<String> addresses = new ArrayList<String>();
-		try {
-			Enumeration<NetworkInterface> interfaces = NetworkInterface.getNetworkInterfaces();
-			for(NetworkInterface ni : Collections.list(interfaces)){
-				for(InetAddress address : Collections.list(ni.getInetAddresses()))
-				{
-					if(address instanceof Inet4Address){
-						addresses.add(address.getHostAddress());
-					}
-				}
-			}
-		} catch (SocketException e) {
-			e.printStackTrace();
-		}
-		return addresses;
-	}
 
-	public List<String> scan_lan() {
-		List<String> servers = new ArrayList<String>();
-		for (String base_ip: this.get_ip()) {
-			if (base_ip.equals("127.0.0.1") || base_ip.equals("localhost")) {
-				if (this.connect(base_ip)) {
-					listen();
-					this.send("ping");
-					servers.add(base_ip);
-				}
-				continue;
-			}
-//			String[] parts = base_ip.split("[.]");
-//			for (int b=0; b<=255; b++) {
-//				String ip = parts[0] + "." + parts[1] + "." + parts[2] + "." + String.valueOf(b);
-//				if (this.connect(ip)) {
-//					this.send("ping");
-//					servers.add(ip);
-//				}
-//			}
-		}
-		return servers;
-	}
 	public boolean connect(String ip) {
 		SocketHints hints = new SocketHints();
 		if (client != null && client.isConnected()) {
@@ -90,8 +51,9 @@ public class LANClient {
 			}
 		}
 	}
-	public void listen() {
+	public void listen(final LANCaller caller) {
 		Gdx.app.log("lan", "listening to server: " + client.getRemoteAddress());
+		final LANClient me = this;
 		new Thread(new Runnable() {
 			@Override
 			public void run() {
@@ -99,6 +61,7 @@ public class LANClient {
 				String message;
 				try {
 					while ((message = in.readLine()) != null) {
+						caller.client_received(me, message);
 						Gdx.app.log("lan", "client in: " + message);
 					}
 				} catch (IOException e) {
@@ -106,5 +69,9 @@ public class LANClient {
 				}
 			}
 		}).start();
+	}
+
+	public void dispose() {
+		client.dispose();
 	}
 }

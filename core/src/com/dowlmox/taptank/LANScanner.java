@@ -1,0 +1,92 @@
+package com.dowlmox.taptank;
+
+import com.badlogic.gdx.Gdx;
+
+import java.net.Inet4Address;
+import java.net.InetAddress;
+import java.net.NetworkInterface;
+import java.net.SocketException;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.Enumeration;
+import java.util.List;
+
+/**
+ * Created by User on 21.03.2016.
+ */
+public class LANScanner implements LANCaller{
+	LANClient lan_client;
+	List<LANClient> clients;
+	List<String> servers;
+
+	public LANScanner() {
+		clients = new ArrayList<LANClient>();
+		servers = new ArrayList<String>();
+	}
+
+	public List<String> get_ip() {
+		// The following code loops through the available network interfaces
+		// Keep in mind, there can be multiple interfaces per device, for example
+		// one per NIC, one per active wireless and the loopback
+		// In this case we only care about IPv4 address ( x.x.x.x format )
+		List<String> addresses = new ArrayList<String>();
+		try {
+			Enumeration<NetworkInterface> interfaces = NetworkInterface.getNetworkInterfaces();
+			for(NetworkInterface ni : Collections.list(interfaces)){
+				for(InetAddress address : Collections.list(ni.getInetAddresses()))
+				{
+					if(address instanceof Inet4Address){
+						addresses.add(address.getHostAddress());
+					}
+				}
+			}
+		} catch (SocketException e) {
+			e.printStackTrace();
+		}
+		return addresses;
+	}
+
+	private void try_ip(String ip) {
+		if (lan_client == null) {
+			lan_client = new LANClient();
+		}
+		if (lan_client.connect(ip)) {
+			lan_client.listen(this);
+			lan_client.send("ping");
+			clients.add(lan_client);
+			lan_client = null;
+		}
+	}
+
+	public void scan_lan() {
+		new Thread(new Runnable() {
+			@Override
+			public void run() {
+				List<String> base_ips = get_ip();
+				clients.clear();
+				servers.clear();
+				lan_client = null;
+				for (String base_ip : base_ips) {
+					if (base_ip.equals("127.0.0.1") || base_ip.equals("localhost")) {
+						try_ip(base_ip);
+						continue;
+					}
+					String[] parts = base_ip.split("[.]");
+					for (int b = 0; b <= 255; b++) {
+						String ip = parts[0] + "." + parts[1] + "." + parts[2] + "." + String.valueOf(b);
+						try_ip(ip);
+					}
+				}
+			}
+		}).start();
+	}
+
+	public List<String> get_servers() {
+		return servers;
+	}
+
+	public void client_received(LANClient client, String message) {
+		servers.add(message + " " + client.client.getRemoteAddress());
+		client.dispose();
+	}
+}

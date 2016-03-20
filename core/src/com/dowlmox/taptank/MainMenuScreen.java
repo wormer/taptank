@@ -5,7 +5,9 @@ import com.badlogic.gdx.Screen;
 import com.badlogic.gdx.graphics.GL20;
 import com.badlogic.gdx.graphics.OrthographicCamera;
 import com.badlogic.gdx.math.Vector3;
+import com.badlogic.gdx.net.Socket;
 
+import java.util.ArrayList;
 import java.util.List;
 
 /**
@@ -17,12 +19,14 @@ public class MainMenuScreen implements Screen {
 	List<String> ips;
 	List<String> servers;
 	List<String> clients;
+	LANScanner scanner;
 
 	public MainMenuScreen(final TapTank game) {
 		this.game = game;
 		camera = new OrthographicCamera();
 		camera.setToOrtho(false, game.SCREEN_WIDTH, game.SCREEN_HEIGHT);
-		ips = game.client.get_ip();
+		scanner = new LANScanner();
+		ips = scanner.get_ip();
 	}
 
 	@Override
@@ -46,13 +50,14 @@ public class MainMenuScreen implements Screen {
 		} else {
 			game.font.draw(game.batch, "start server", 0, 12);
 		}
+		servers = scanner.get_servers();
 		if (servers != null) {
 			game.font.draw(game.batch, "local servers:", game.SCREEN_WIDTH / 2, game.SCREEN_HEIGHT);
 			for (int i = 0; i < servers.size(); i++) {
-				game.font.draw(game.batch, "ip: " + servers.get(i), game.SCREEN_WIDTH / 2, game.SCREEN_HEIGHT - 12 - i * 12);
+				game.font.draw(game.batch, servers.get(i), game.SCREEN_WIDTH / 2, game.SCREEN_HEIGHT - 12 - i * 12);
 			}
 		}
-		game.font.draw(game.batch, "connect to server", game.SCREEN_WIDTH/2, 12);
+		game.font.draw(game.batch, "connect to server", game.SCREEN_WIDTH / 2, 12);
 		game.batch.end();
 
 		if (Gdx.input.justTouched()) {
@@ -66,7 +71,7 @@ public class MainMenuScreen implements Screen {
 					new Thread(new Runnable() {
 						@Override
 						public void run() {
-							servers = game.client.scan_lan();
+							scanner.scan_lan();
 							Gdx.app.log("servers","3:"+String.valueOf(servers));
 						}
 					}).start();
