@@ -1,5 +1,6 @@
 package com.dowlmox.taptank;
 
+import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.graphics.g2d.Sprite;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
@@ -8,28 +9,28 @@ import com.badlogic.gdx.utils.Array;
 /**
  * Created by User on 03.03.2016.
  */
-public class Battlefield {
+public class Battlefield implements LANCaller {
 	int x, y;
 	int width, height;
+	TextureRegion tank;
+	TextureRegion missile;
 	Array<Player> players;
 
 	public Battlefield(int x, int y, int width, int height, TextureRegion tank, TextureRegion missile) {
+		this.tank = tank;
+		this.missile = missile;
 		this.x = x;
 		this.y = y;
 		this.width = width;
 		this.height = height;
 		players = new Array<Player>();
+	}
+
+	public Player add_player() {
 		Player player = new Player(this, tank, missile);
 		player.move_to(10, 10);
 		players.add(player);
-
-	}
-
-	public boolean is_clear(int x, int y) {
-		if (x < 0 || x >= width || y < 0 || y >= height) {
-			return false;
-		}
-		return true;
+		return player;
 	}
 
 	public void draw(SpriteBatch batch) {
@@ -38,9 +39,16 @@ public class Battlefield {
 		}
 	}
 
-	public void update(float delta) {
-		for (Player player: players) {
-			player.update(delta);
+	public void client_received(LANClient client, String message) {
+		String command = message.split(" ")[0];
+		if (command.equals("joined")) {
+			add_player();
+		} else if (command.equals("position")) {
+			int index = Integer.valueOf(message.split(" ")[1]);
+			int x = Integer.valueOf(message.split(" ")[2]);
+			int y = Integer.valueOf(message.split(" ")[3]);
+			players.get(index).move_to(x, y);
 		}
 	}
+
 }

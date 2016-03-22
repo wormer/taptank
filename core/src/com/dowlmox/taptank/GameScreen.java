@@ -23,8 +23,9 @@ public class GameScreen implements Screen {
 	Battlefield battlefield;
 	Dpad dpad;
 
-	public GameScreen(TapTank game) {
+	public GameScreen(TapTank game, String server_ip) {
 		this.game = game;
+
 		camera = new OrthographicCamera();
 		camera.setToOrtho(false, game.SCREEN_WIDTH, game.SCREEN_HEIGHT);
 
@@ -39,6 +40,10 @@ public class GameScreen implements Screen {
 		cursorx = 0;
 		cursory = 0;
 
+		if (game.client.connect(server_ip)) {
+			game.client.listen(battlefield);
+			game.client.send("hello");
+		}
 	}
 
 	@Override
@@ -63,14 +68,13 @@ public class GameScreen implements Screen {
 			cursorx = touchPos.x;
 			cursory = touchPos.y;
 			if (touchPos.x > 186) {
-				battlefield.players.first().fire();
+				game.client.send("fire");
 			}
 			int dir = dpad.touch(touchPos);
 			if (dir >= 0) {
-				battlefield.players.first().move(dir);
+				game.client.send("move "+String.valueOf(dir));
 			}
 		}
-		battlefield.update(delta);
 	}
 
 	@Override

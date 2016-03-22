@@ -56,8 +56,10 @@ public class MainMenuScreen implements Screen {
 			for (int i = 0; i < servers.size(); i++) {
 				game.font.draw(game.batch, servers.get(i), game.SCREEN_WIDTH / 2, game.SCREEN_HEIGHT - 12 - i * 12);
 			}
+			if (servers.size() > 0) {
+				game.font.draw(game.batch, "connect to server " + servers.get(0), game.SCREEN_WIDTH / 2, 12);
+			}
 		}
-		game.font.draw(game.batch, "connect to server", game.SCREEN_WIDTH / 2, 12);
 		game.batch.end();
 
 		if (Gdx.input.justTouched()) {
@@ -76,9 +78,10 @@ public class MainMenuScreen implements Screen {
 						}
 					}).start();
 				} else {
-					game.client.connect("127.0.0.1");
-					game.setScreen(new GameScreen(game));
-					dispose();
+					if (servers != null && servers.size() > 0) {
+						game.setScreen(new GameScreen(game, servers.get(0)));
+						dispose();
+					}
 				}
 			} else {
 				if (touchPos.y < game.SCREEN_HEIGHT / 2) {

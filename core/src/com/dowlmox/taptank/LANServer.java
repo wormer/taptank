@@ -3,6 +3,7 @@ package com.dowlmox.taptank;
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.Net;
 import com.badlogic.gdx.Net.Protocol;
+import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.net.ServerSocket;
 import com.badlogic.gdx.net.ServerSocketHints;
 import com.badlogic.gdx.net.Socket;
@@ -19,7 +20,9 @@ import java.net.SocketException;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Enumeration;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 /**
  * Created by User on 12.03.2016.
@@ -28,10 +31,14 @@ public class LANServer {
 	private ServerSocket server;
 	private String name;
 	private List<Socket> clients;
+	private ServerBattlefield battlefield;
+	private Map<String, ServerPlayer> remotes;
 
 	public LANServer() {
 		server = null;
 		clients = new ArrayList<Socket>();
+		battlefield = new ServerBattlefield(16, 16);
+		remotes = new HashMap<String, ServerPlayer>();
 	}
 	public boolean is_running() {
 		return server != null;
@@ -57,6 +64,10 @@ public class LANServer {
 				register_new_clients();
 			}
 		}).start();
+	}
+
+	public void update(float delta) {
+		battlefield.update(delta);
 	}
 
 	public void stop() {
@@ -104,16 +115,25 @@ public class LANServer {
 				try {
 					while((message = in.readLine()) != null) {
 						Gdx.app.log("lan", "server in: " + message);
-						switch (message.charAt(0)) {
-							case 'p':
-								send(client, name);
-								break;
-							case 'h':
-								send(client, "registered");
-								break;
-							case 'b':
-								send(client, "unregistered");
-								break;
+						String remote = client.getRemoteAddress();
+						String command = message.split(" ")[0];
+						if (command.equals("ping")) {
+							send(client, name);
+						} else if (command.equals("hello")) {
+							remotes.put(remote, battlefield.add_player());
+							for (Socket other: clients) {
+								send(client, "joined");
+								if (other != client) {
+									send(other, "joined");
+								}
+							}
+						} else if (command.equals("move")) {
+							int direction = Integer.valueOf(message.split(" ")[1]);
+							Gdx.app.log("lan", String.valueOf(direction));
+							remotes.get(remote).move(direction);
+							for (Socket socket: clients) {
+								send(socket, "position 1 "+remotes.get(remote).x+" "+remotes.get(remote).y);
+							}
 						}
 					}
 				} catch (IOException e) {

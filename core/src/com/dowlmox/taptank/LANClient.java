@@ -34,7 +34,7 @@ public class LANClient {
 			client.dispose();
 		}
 		client = null;
-		hints.connectTimeout = 10;
+		hints.connectTimeout = 1000;
 		try {
 			client = Gdx.net.newClientSocket(Protocol.TCP, ip, 9999, hints);
 		} catch (GdxRuntimeException e) {

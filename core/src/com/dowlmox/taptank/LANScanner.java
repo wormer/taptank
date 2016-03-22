@@ -86,7 +86,8 @@ public class LANScanner implements LANCaller{
 	}
 
 	public void client_received(LANClient client, String message) {
-		servers.add(message + " " + client.client.getRemoteAddress());
+		//servers.add(message + " " + client.client.getRemoteAddress());
+		servers.add(client.client.getRemoteAddress().split(":")[0].replace("/",""));
 		client.dispose();
 	}
 }
