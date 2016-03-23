@@ -47,7 +47,8 @@ public class Battlefield implements LANCaller {
 			int index = Integer.valueOf(message.split(" ")[1]);
 			int x = Integer.valueOf(message.split(" ")[2]);
 			int y = Integer.valueOf(message.split(" ")[3]);
-			players.get(index).move_to(x, y);
+			int dir = Integer.valueOf(message.split(" ")[4]);
+			players.get(index).move_to(x, y, dir);
 		}
 	}
 

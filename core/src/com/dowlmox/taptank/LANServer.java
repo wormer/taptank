@@ -132,7 +132,7 @@ public class LANServer {
 							Gdx.app.log("lan", String.valueOf(direction));
 							remotes.get(remote).move(direction);
 							for (Socket socket: clients) {
-								send(socket, "position 1 "+remotes.get(remote).x+" "+remotes.get(remote).y);
+								send(socket, "position 1 "+remotes.get(remote).x+" "+remotes.get(remote).y+" "+remotes.get(remote).dir);
 							}
 						}
 					}

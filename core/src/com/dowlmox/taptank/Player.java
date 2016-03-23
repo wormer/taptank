@@ -27,6 +27,11 @@ public class Player {
 		this.y = y;
 	}
 
+	public void move_to(int x, int y, int dir){
+		move_to(x, y);
+		this.dir = dir;
+	}
+
 	public void fire() {
 		if (fired) return;
 		mx = x;
