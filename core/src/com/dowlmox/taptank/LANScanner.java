@@ -45,13 +45,19 @@ public class LANScanner implements LANCaller{
 		return addresses;
 	}
 
-	private void try_ip(String ip) {
-		LANClient lan_client = new LANClient();
-		if (lan_client.connect(ip)) {
-			lan_client.listen(this);
-			lan_client.send("ping");
-			clients.add(lan_client);
-		}
+	private void try_ip(final String ip) {
+		final LANScanner me = this;
+		new Thread(new Runnable() {
+			@Override
+			public void run() {
+				LANClient lan_client = new LANClient();
+				if (lan_client.connect(ip)) {
+					lan_client.listen(me);
+					lan_client.send("ping");
+					clients.add(lan_client);
+				}
+			}
+		}).start();
 	}
 
 	public void scan_lan() {
@@ -82,7 +88,10 @@ public class LANScanner implements LANCaller{
 
 	public void client_received(LANClient client, String message) {
 		//servers.add(message + " " + client.client.getRemoteAddress());
-		servers.add(client.client.getRemoteAddress().split(":")[0].replace("/",""));
+		String label = client.client.getRemoteAddress().split(":")[0].replace("/","");
+		if (!servers.contains(label)) {
+			servers.add(label);
+		}
 		client.dispose();
 	}
 }
