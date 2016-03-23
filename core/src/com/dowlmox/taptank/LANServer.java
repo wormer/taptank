@@ -3,6 +3,7 @@ package com.dowlmox.taptank;
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.Net;
 import com.badlogic.gdx.Net.Protocol;
+import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.net.ServerSocket;
 import com.badlogic.gdx.net.ServerSocketHints;
@@ -120,11 +121,12 @@ public class LANServer {
 						if (command.equals("ping")) {
 							send(client, name);
 						} else if (command.equals("hello")) {
-							remotes.put(remote, battlefield.add_player());
+							Color color = new Color(Integer.valueOf(message.split(" ")[1]));
+							remotes.put(remote, battlefield.add_player(color));
 							for (Socket other: clients) {
-								send(client, "joined");
+								send(client, "joined "+String.valueOf(Color.rgba8888(color)));
 								if (other != client) {
-									send(other, "joined");
+									send(other, "joined "+String.valueOf(Color.rgba8888(color)));
 								}
 							}
 						} else if (command.equals("move")) {
@@ -132,7 +134,7 @@ public class LANServer {
 							Gdx.app.log("lan", String.valueOf(direction));
 							remotes.get(remote).move(direction);
 							for (Socket socket: clients) {
-								send(socket, "position 1 "+remotes.get(remote).x+" "+remotes.get(remote).y+" "+remotes.get(remote).dir);
+								send(socket, "position 0 "+remotes.get(remote).x+" "+remotes.get(remote).y+" "+remotes.get(remote).dir);
 							}
 						}
 					}

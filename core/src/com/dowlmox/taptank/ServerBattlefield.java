@@ -1,5 +1,6 @@
 package com.dowlmox.taptank;
 
+import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.utils.Array;
@@ -17,8 +18,8 @@ public class ServerBattlefield {
 		players = new Array<ServerPlayer>();
 	}
 
-	public ServerPlayer add_player() {
-		ServerPlayer player = new ServerPlayer(this);
+	public ServerPlayer add_player(Color color) {
+		ServerPlayer player = new ServerPlayer(this, color);
 		player.move_to(10, 10);
 		players.add(player);
 		return player;

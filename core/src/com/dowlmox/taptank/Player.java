@@ -1,5 +1,7 @@
 package com.dowlmox.taptank;
 
+import com.badlogic.gdx.Gdx;
+import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.g2d.Sprite;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
@@ -14,12 +16,15 @@ public class Player {
 	int score;
 	int mx, my, mdir;
 	boolean fired;
+	Color color;
 
-	public Player(Battlefield battlefield, TextureRegion tank, TextureRegion missile) {
+	public Player(Battlefield battlefield, TextureRegion tank, TextureRegion missile, Color color) {
 		this.battlefield = battlefield;
 		this.tank = tank;
 		this.missile = missile;
 		this.dir = 0;
+		Gdx.app.log("color", "color: r"+String.valueOf(color.r)+", g"+String.valueOf(color.g)+", b"+String.valueOf(color.b)+", a"+String.valueOf(color.a));
+		this.color = color;
 	}
 
 	public void move_to(int x, int y){
@@ -42,6 +47,7 @@ public class Player {
 	}
 
 	public void draw(int offsetX, int offsetY, SpriteBatch batch) {
+		batch.setColor(color);
 		batch.draw(tank, offsetX+x*16, offsetY+y*16, 8, 8, 16, 16, 1f, 1f, dir*90);
 		if (fired) {
 			batch.draw(missile, offsetX+mx*16, offsetY+my*16, 8, 8, 16, 16, 1f, 1f, mdir*90);

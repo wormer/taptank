@@ -1,5 +1,6 @@
 package com.dowlmox.taptank;
 
+import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
 
@@ -14,8 +15,10 @@ public class ServerPlayer {
 	float mtime;
 	float MISSILE_DELAY = 0.1f;
 	boolean fired;
+	Color color;
 
-	public ServerPlayer(ServerBattlefield battlefield) {
+	public ServerPlayer(ServerBattlefield battlefield, Color color) {
+		this.color = color;
 		this.battlefield = battlefield;
 		this.dir = 0;
 	}

@@ -2,13 +2,16 @@ package com.dowlmox.taptank;
 
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.Screen;
+import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.GL20;
 import com.badlogic.gdx.graphics.OrthographicCamera;
+import com.badlogic.gdx.math.MathUtils;
 import com.badlogic.gdx.math.Vector3;
 import com.badlogic.gdx.net.Socket;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Random;
 
 /**
  * Created by User on 11.03.2016.
@@ -79,7 +82,9 @@ public class MainMenuScreen implements Screen {
 					}).start();
 				} else {
 					if (servers != null && servers.size() > 0) {
-						game.setScreen(new GameScreen(game, servers.get(0)));
+						float random = new Random().nextFloat();
+						Color color = new Color(0.5f+0.5f*MathUtils.sin(2*MathUtils.PI*random), 0.5f+0.5f*MathUtils.sin(2*MathUtils.PI*(random+1/3f)), 0.5f+0.5f*MathUtils.sin(2*MathUtils.PI*(random+2/3f)), 1);
+						game.setScreen(new GameScreen(game, servers.get(0), color));
 						dispose();
 					}
 				}

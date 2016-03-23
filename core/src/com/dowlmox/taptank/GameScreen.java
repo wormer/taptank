@@ -2,6 +2,7 @@ package com.dowlmox.taptank;
 
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.Screen;
+import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.GL20;
 import com.badlogic.gdx.graphics.OrthographicCamera;
 import com.badlogic.gdx.graphics.Texture;
@@ -22,9 +23,11 @@ public class GameScreen implements Screen {
 	float cursorx, cursory;
 	Battlefield battlefield;
 	Dpad dpad;
+	Color color;
 
-	public GameScreen(TapTank game, String server_ip) {
+	public GameScreen(TapTank game, String server_ip, Color color) {
 		this.game = game;
+		this.color = color;
 
 		camera = new OrthographicCamera();
 		camera.setToOrtho(false, game.SCREEN_WIDTH, game.SCREEN_HEIGHT);
@@ -42,7 +45,7 @@ public class GameScreen implements Screen {
 
 		if (game.client.connect(server_ip)) {
 			game.client.listen(battlefield);
-			game.client.send("hello");
+			game.client.send("hello "+String.valueOf(Color.rgba8888(color)));
 		}
 	}
 
@@ -54,11 +57,11 @@ public class GameScreen implements Screen {
 		game.batch.setProjectionMatrix(camera.combined);
 		game.batch.begin();
 		battlefield.draw(game.batch);
+		game.batch.setColor(color);
 		dpad.draw(game.batch);
 		game.batch.setColor(1, 0, 0, 1);
 		game.batch.draw(region, 64, 64);
 		game.batch.draw(region, cursorx, cursory);
-		game.batch.setColor(1, 1,1,1);
 		game.batch.end();
 
 		if(Gdx.input.justTouched()) {

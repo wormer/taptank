@@ -1,6 +1,7 @@
 package com.dowlmox.taptank;
 
 import com.badlogic.gdx.Gdx;
+import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.g2d.Sprite;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
@@ -26,8 +27,8 @@ public class Battlefield implements LANCaller {
 		players = new Array<Player>();
 	}
 
-	public Player add_player() {
-		Player player = new Player(this, tank, missile);
+	public Player add_player(Color color) {
+		Player player = new Player(this, tank, missile, color);
 		player.move_to(10, 10);
 		players.add(player);
 		return player;
@@ -42,7 +43,8 @@ public class Battlefield implements LANCaller {
 	public void client_received(LANClient client, String message) {
 		String command = message.split(" ")[0];
 		if (command.equals("joined")) {
-			add_player();
+			Color color = new Color(Integer.valueOf(message.split(" ")[1]));
+			add_player(color);
 		} else if (command.equals("position")) {
 			int index = Integer.valueOf(message.split(" ")[1]);
 			int x = Integer.valueOf(message.split(" ")[2]);
