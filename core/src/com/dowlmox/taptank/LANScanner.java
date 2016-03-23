@@ -15,7 +15,6 @@ import java.util.List;
  * Created by User on 21.03.2016.
  */
 public class LANScanner implements LANCaller{
-	LANClient lan_client;
 	List<LANClient> clients;
 	List<String> servers;
 
@@ -47,14 +46,11 @@ public class LANScanner implements LANCaller{
 	}
 
 	private void try_ip(String ip) {
-		if (lan_client == null) {
-			lan_client = new LANClient();
-		}
+		LANClient lan_client = new LANClient();
 		if (lan_client.connect(ip)) {
 			lan_client.listen(this);
 			lan_client.send("ping");
 			clients.add(lan_client);
-			lan_client = null;
 		}
 	}
 
@@ -65,7 +61,6 @@ public class LANScanner implements LANCaller{
 				List<String> base_ips = get_ip();
 				clients.clear();
 				servers.clear();
-				lan_client = null;
 				for (String base_ip : base_ips) {
 					if (base_ip.equals("127.0.0.1") || base_ip.equals("localhost")) {
 						try_ip(base_ip);
