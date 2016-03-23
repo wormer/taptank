@@ -122,19 +122,24 @@ public class LANServer {
 							send(client, name);
 						} else if (command.equals("hello")) {
 							Color color = new Color(Integer.valueOf(message.split(" ")[1]));
-							remotes.put(remote, battlefield.add_player(color));
+							ServerPlayer new_player = battlefield.add_player(color);
+							remotes.put(remote, new_player);
+							for (ServerPlayer player: battlefield.players) {
+								send(client, "joined " + String.valueOf(Color.rgba8888(player.color)));
+							}
+							send(client, "id "+battlefield.players.indexOf(new_player, true));
 							for (Socket other: clients) {
-								send(client, "joined "+String.valueOf(Color.rgba8888(color)));
 								if (other != client) {
-									send(other, "joined "+String.valueOf(Color.rgba8888(color)));
+									send(other, "joined "+String.valueOf(Color.rgba8888(new_player.color)));
 								}
 							}
 						} else if (command.equals("move")) {
 							int direction = Integer.valueOf(message.split(" ")[1]);
 							Gdx.app.log("lan", String.valueOf(direction));
 							remotes.get(remote).move(direction);
+							int index = battlefield.players.indexOf(remotes.get(remote), true);
 							for (Socket socket: clients) {
-								send(socket, "position 0 "+remotes.get(remote).x+" "+remotes.get(remote).y+" "+remotes.get(remote).dir);
+								send(socket, "position "+index+" "+remotes.get(remote).x+" "+remotes.get(remote).y+" "+remotes.get(remote).dir);
 							}
 						}
 					}
