@@ -16,9 +16,9 @@ import com.badlogic.gdx.math.Vector3;
 public class GameScreen implements Screen {
 	final TapTank game;
 
-	Texture texture;
+	Texture texture, arrows;
 	TextureRegion region;
-	Sprite sprite, sprite2, arrow;
+	Sprite sprite, sprite2;
 	private OrthographicCamera camera;
 	float cursorx, cursory;
 	Battlefield battlefield;
@@ -36,10 +36,11 @@ public class GameScreen implements Screen {
 		region = new TextureRegion(texture, 16, 0, 1, 1);
 		sprite = new Sprite(texture, 0, 0, 16, 16);
 		sprite2 = new Sprite(texture, 0, 16, 16, 16);
-		arrow = new Sprite(texture, 32, 48, 16, 16);
+
+		arrows = new Texture(Gdx.files.internal("dpad.png"));
 
 		battlefield = new Battlefield(186, 0, 16, 16, sprite, sprite2);
-		dpad = new Dpad(64, 64, arrow);
+		dpad = new Dpad(64, 64, arrows);
 		cursorx = 0;
 		cursory = 0;
 
@@ -60,7 +61,6 @@ public class GameScreen implements Screen {
 		game.batch.setColor(color);
 		dpad.draw(game.batch);
 		game.batch.setColor(1, 0, 0, 1);
-		game.batch.draw(region, 64, 64);
 		game.batch.draw(region, cursorx, cursory);
 		game.batch.end();
 

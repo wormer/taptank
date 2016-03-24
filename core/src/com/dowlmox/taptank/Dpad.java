@@ -1,8 +1,10 @@
 package com.dowlmox.taptank;
 
+import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.Sprite;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
+import com.badlogic.gdx.math.MathUtils;
 import com.badlogic.gdx.math.Vector3;
 
 /**
@@ -10,29 +12,30 @@ import com.badlogic.gdx.math.Vector3;
  */
 public class Dpad {
 	int x, y;
-	int w = 16;
-	TextureRegion arrow;
-	public Dpad(int x, int y, TextureRegion arrow) {
+	int radius = 64;
+	Texture arrows;
+	public Dpad(int x, int y, Texture arrows) {
 		this.x = x;
 		this.y = y;
-		this.arrow = arrow;
+		this.arrows = arrows;
 	}
 	public void draw(SpriteBatch batch) {
-		batch.draw(arrow, x-w, y+3*w-w, w, w, 2*w, 2*w, 1, 1, 0);
-		batch.draw(arrow, x+3*w-w, y-w, w, w, 2*w, 2*w, 1, 1, 270);
-		batch.draw(arrow, x-w, y-3*w-w, w, w, 2*w, 2*w, 1, 1, 180);
-		batch.draw(arrow, x-3*w-w, y-w, w, w, 2*w, 2*w, 1, 1, 90);
+		batch.draw(arrows, x-radius, y-radius, radius*2, radius*2);
 	}
 	public int touch(Vector3 pos){
 		int dir = -1;
-		if (x-4*w < pos.x && pos.x < x-2*w && y-w < pos.y && pos.y < y+w) {
-			dir = 1;
-		} else if (x+2*w < pos.x && pos.x < x+4*w && y-w < pos.y && pos.y < y+w) {
-			dir = 3;
-		} else if (x-w < pos.x && pos.x < x+w && y-4*w < pos.y && pos.y < y-2*w) {
-			dir = 2;
-		} else if (x-w < pos.x && pos.x < x+w && y+2*w < pos.y && pos.y < y+4*w) {
-			dir = 0;
+		float dx = pos.x - x;
+		float dy = pos.y - y;
+		if (Math.pow(dx, 2) + Math.pow(dy, 2) < Math.pow(radius, 2)) {
+			if (dx > 0 && Math.abs(dx) > Math.abs(dy)) {
+				dir = 3;
+			} else if (dx < 0 && Math.abs(dx) > Math.abs(dy)) {
+				dir = 1;
+			} else if (dy > 0 && Math.abs(dy) > Math.abs(dx)) {
+				dir = 0;
+			} else if (dy < 0 && Math.abs(dy) > Math.abs(dx)) {
+				dir = 2;
+			}
 		}
 		return dir;
 	}
