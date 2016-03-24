@@ -5,6 +5,9 @@ import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.utils.Array;
 
+import java.util.ArrayList;
+import java.util.List;
+
 /**
  * Created by User on 03.03.2016.
  */
@@ -31,10 +34,14 @@ public class ServerBattlefield {
 		return true;
 	}
 
-	public void update(float delta) {
+	public List<Integer> update(float delta) {
+		List<Integer> list = new ArrayList<Integer>();
 		for (ServerPlayer player: players) {
-			player.update(delta);
+			if (player.update(delta)) {
+				list.add(players.indexOf(player, true));
+			}
 		}
+		return list;
 	}
 
 }

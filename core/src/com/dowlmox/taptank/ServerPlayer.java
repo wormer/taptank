@@ -53,7 +53,7 @@ public class ServerPlayer {
 		fired = true;
 	}
 
-	public void update(float delta) {
+	public boolean update(float delta) {
 		if (fired) {
 			mtime -= delta;
 			if (mtime < 0) {
@@ -80,8 +80,10 @@ public class ServerPlayer {
 				} else {
 					fired = false;
 				}
+				return true;
 			}
 		}
+		return false;
 	}
 
 }

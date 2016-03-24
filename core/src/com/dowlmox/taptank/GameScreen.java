@@ -64,6 +64,10 @@ public class GameScreen implements Screen {
 		game.batch.draw(region, cursorx, cursory);
 		game.batch.end();
 
+		if (game.server.is_running()) {
+			game.server.update(delta);
+		}
+
 		if(Gdx.input.justTouched()) {
 			Vector3 touchPos = new Vector3();
 			touchPos.set(Gdx.input.getX(), Gdx.input.getY(), 0);

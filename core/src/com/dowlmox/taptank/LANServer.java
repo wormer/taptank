@@ -1,8 +1,11 @@
 package com.dowlmox.taptank;
 
+import com.badlogic.gdx.ApplicationListener;
+import com.badlogic.gdx.Game;
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.Net;
 import com.badlogic.gdx.Net.Protocol;
+import com.badlogic.gdx.Screen;
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.net.ServerSocket;
@@ -41,6 +44,7 @@ public class LANServer {
 		battlefield = new ServerBattlefield(16, 16);
 		remotes = new HashMap<String, ServerPlayer>();
 	}
+
 	public boolean is_running() {
 		return server != null;
 	}
@@ -68,7 +72,17 @@ public class LANServer {
 	}
 
 	public void update(float delta) {
-		battlefield.update(delta);
+		if (is_running()) {
+			List<Integer> players_updated =	battlefield.update(delta);
+			for (Integer index: players_updated) {
+				ServerPlayer player = battlefield.players.get(index);
+				if (player.fired) {
+					broadcast("missile " + index + " " + player.mx + " " + player.my + " " + player.mdir);
+				} else {
+					broadcast("missile " + index + " -");
+				}
+			}
+		}
 	}
 
 	public void stop() {
@@ -106,6 +120,12 @@ public class LANServer {
 		}
 	}
 
+	private void broadcast(String message) {
+		for (Socket socket: clients) {
+			send(socket, message);
+		}
+	}
+
 	private void listen_to_client(final Socket client) {
 		Gdx.app.log("lan", "listening to client: " + client.getRemoteAddress());
 		new Thread(new Runnable() {
@@ -127,7 +147,7 @@ public class LANServer {
 							for (ServerPlayer player: battlefield.players) {
 								send(client, "joined " + String.valueOf(Color.rgba8888(player.color)));
 							}
-							send(client, "id "+battlefield.players.indexOf(new_player, true));
+							send(client, "id " + battlefield.players.indexOf(new_player, true));
 							for (Socket other: clients) {
 								if (other != client) {
 									send(other, "joined "+String.valueOf(Color.rgba8888(new_player.color)));
@@ -138,9 +158,9 @@ public class LANServer {
 							Gdx.app.log("lan", String.valueOf(direction));
 							remotes.get(remote).move(direction);
 							int index = battlefield.players.indexOf(remotes.get(remote), true);
-							for (Socket socket: clients) {
-								send(socket, "position "+index+" "+remotes.get(remote).x+" "+remotes.get(remote).y+" "+remotes.get(remote).dir);
-							}
+							broadcast("position "+index+" "+remotes.get(remote).x+" "+remotes.get(remote).y+" "+remotes.get(remote).dir);
+						} else if (command.equals("fire")) {
+							remotes.get(remote).fire();
 						}
 					}
 				} catch (IOException e) {

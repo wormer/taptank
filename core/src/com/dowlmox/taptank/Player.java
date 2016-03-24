@@ -37,13 +37,15 @@ public class Player {
 		this.dir = dir;
 	}
 
-	public void fire() {
-		if (fired) return;
-		mx = x;
-		my = y;
-		mdir = dir;
-//		mtime = MISSILE_DELAY;
-		fired = true;
+	public void move_missile_to(int mx, int my, int mdir){
+		this.fired = true;
+		this.mx = mx;
+		this.my = my;
+		this.mdir = mdir;
+	}
+
+	public void destroy_missile() {
+		this.fired = false;
 	}
 
 	public void draw(int offsetX, int offsetY, SpriteBatch batch) {
