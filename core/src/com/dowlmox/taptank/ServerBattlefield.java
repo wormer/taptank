@@ -14,8 +14,10 @@ import java.util.List;
 public class ServerBattlefield {
 	int width, height;
 	Array<ServerPlayer> players;
+	LANServer server;
 
-	public ServerBattlefield(int width, int height) {
+	public ServerBattlefield(LANServer server, int width, int height) {
+		this.server = server;
 		this.width = width;
 		this.height = height;
 		players = new Array<ServerPlayer>();
@@ -23,7 +25,7 @@ public class ServerBattlefield {
 
 	public ServerPlayer add_player(Color color) {
 		ServerPlayer player = new ServerPlayer(this, color);
-		player.move_to(10, 10);
+		player.spawn();
 		players.add(player);
 		return player;
 	}
@@ -34,14 +36,31 @@ public class ServerBattlefield {
 		return true;
 	}
 
-	public List<Integer> update(float delta) {
-		List<Integer> list = new ArrayList<Integer>();
-		for (ServerPlayer player: players) {
+	public void update(float delta) {
+		for (int i=0; i<players.size; i++) {
+			ServerPlayer player = players.get(i);
+			for (int j=0; j<players.size; j++) {
+				if (i == j) continue;
+				ServerPlayer player2 = players.get(j);
+				if (player.fired && !player2.dead && player.mx == player2.x && player.my == player2.y) {
+					player.destroy_missile();
+					server.broadcast("missile " + players.indexOf(player, true) + " -");
+					player2.die();
+					server.broadcast("die " + players.indexOf(player2, true) + " " + player2.x + " " + player2.y);
+				}
+			}
+			if (player.update_missile(delta)) {
+				int index = players.indexOf(player, true);
+				if (player.fired) {
+					server.broadcast("missile " + index + " " + player.mx + " " + player.my + " " + player.mdir);
+				} else {
+					server.broadcast("missile " + index + " -");
+				}
+			}
 			if (player.update(delta)) {
-				list.add(players.indexOf(player, true));
+				server.broadcast("position " + players.indexOf(player, true) + " " + player.x + " " + player.y + " " + player.dir);
 			}
 		}
-		return list;
 	}
 
 }

@@ -2,6 +2,8 @@ package com.dowlmox.taptank;
 
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.graphics.Color;
+import com.badlogic.gdx.graphics.Texture;
+import com.badlogic.gdx.graphics.g2d.Animation;
 import com.badlogic.gdx.graphics.g2d.Sprite;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
@@ -11,23 +13,26 @@ import com.badlogic.gdx.graphics.g2d.TextureRegion;
  */
 public class Player {
 	Battlefield battlefield;
-	TextureRegion tank, missile;
+	TextureRegion tank, missile, death;
 	int x, y, dir;
 	int score;
 	int mx, my, mdir;
-	boolean fired;
+	boolean fired, dead;
 	Color color;
 
-	public Player(Battlefield battlefield, TextureRegion tank, TextureRegion missile, Color color) {
+	public Player(Battlefield battlefield, TextureRegion tank, TextureRegion missile, TextureRegion death, Color color) {
 		this.battlefield = battlefield;
 		this.tank = tank;
 		this.missile = missile;
+		this.death = death;
 		this.dir = 0;
 		Gdx.app.log("color", "color: r"+String.valueOf(color.r)+", g"+String.valueOf(color.g)+", b"+String.valueOf(color.b)+", a"+String.valueOf(color.a));
 		this.color = color;
+		this.dead = false;
 	}
 
 	public void move_to(int x, int y){
+		this.dead = false;
 		this.x = x;
 		this.y = y;
 	}
@@ -48,9 +53,18 @@ public class Player {
 		this.fired = false;
 	}
 
+	public void die(int x, int y) {
+		move_to(x, y);
+		dead = true;
+	}
+
 	public void draw(int offsetX, int offsetY, SpriteBatch batch) {
 		batch.setColor(color);
-		batch.draw(tank, offsetX+x*16, offsetY+y*16, 8, 8, 16, 16, 1f, 1f, dir*90);
+		if (dead) {
+			batch.draw(death, offsetX + x * 16, offsetY + y * 16, 8, 8, 16, 16, 1f, 1f, dir * 90);
+		} else {
+			batch.draw(tank, offsetX + x * 16, offsetY + y * 16, 8, 8, 16, 16, 1f, 1f, dir * 90);
+		}
 		if (fired) {
 			batch.draw(missile, offsetX+mx*16, offsetY+my*16, 8, 8, 16, 16, 1f, 1f, mdir*90);
 		}

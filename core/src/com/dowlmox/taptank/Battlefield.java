@@ -15,11 +15,13 @@ public class Battlefield implements LANCaller {
 	int width, height;
 	TextureRegion tank;
 	TextureRegion missile;
+	TextureRegion death;
 	Array<Player> players;
 
-	public Battlefield(int x, int y, int width, int height, TextureRegion tank, TextureRegion missile) {
+	public Battlefield(int x, int y, int width, int height, TextureRegion tank, TextureRegion missile, TextureRegion death) {
 		this.tank = tank;
 		this.missile = missile;
+		this.death = death;
 		this.x = x;
 		this.y = y;
 		this.width = width;
@@ -28,8 +30,7 @@ public class Battlefield implements LANCaller {
 	}
 
 	public Player add_player(Color color) {
-		Player player = new Player(this, tank, missile, color);
-		player.move_to(10, 10);
+		Player player = new Player(this, tank, missile, death, color);
 		players.add(player);
 		return player;
 	}
@@ -44,7 +45,11 @@ public class Battlefield implements LANCaller {
 		String command = message.split(" ")[0];
 		if (command.equals("joined")) {
 			Color color = new Color(Integer.valueOf(message.split(" ")[1]));
-			add_player(color);
+			Player player = add_player(color);
+			int x = Integer.valueOf(message.split(" ")[2]);
+			int y = Integer.valueOf(message.split(" ")[3]);
+			int dir = Integer.valueOf(message.split(" ")[4]);
+			player.move_to(x, y, dir);
 		} else if (command.equals("position")) {
 			int index = Integer.valueOf(message.split(" ")[1]);
 			int x = Integer.valueOf(message.split(" ")[2]);
@@ -61,6 +66,11 @@ public class Battlefield implements LANCaller {
 				int mdir = Integer.valueOf(message.split(" ")[4]);
 				players.get(index).move_missile_to(mx, my, mdir);
 			}
+		} else if (command.equals("die")) {
+			int index = Integer.valueOf(message.split(" ")[1]);
+			int x = Integer.valueOf(message.split(" ")[2]);
+			int y = Integer.valueOf(message.split(" ")[3]);
+			players.get(index).die(x, y);
 		}
 	}
 

@@ -41,7 +41,7 @@ public class LANServer {
 	public LANServer() {
 		server = null;
 		clients = new ArrayList<Socket>();
-		battlefield = new ServerBattlefield(16, 16);
+		battlefield = new ServerBattlefield(this, 16, 16);
 		remotes = new HashMap<String, ServerPlayer>();
 	}
 
@@ -73,15 +73,7 @@ public class LANServer {
 
 	public void update(float delta) {
 		if (is_running()) {
-			List<Integer> players_updated =	battlefield.update(delta);
-			for (Integer index: players_updated) {
-				ServerPlayer player = battlefield.players.get(index);
-				if (player.fired) {
-					broadcast("missile " + index + " " + player.mx + " " + player.my + " " + player.mdir);
-				} else {
-					broadcast("missile " + index + " -");
-				}
-			}
+			battlefield.update(delta);
 		}
 	}
 
@@ -120,7 +112,7 @@ public class LANServer {
 		}
 	}
 
-	private void broadcast(String message) {
+	public void broadcast(String message) {
 		for (Socket socket: clients) {
 			send(socket, message);
 		}
@@ -145,21 +137,23 @@ public class LANServer {
 							ServerPlayer new_player = battlefield.add_player(color);
 							remotes.put(remote, new_player);
 							for (ServerPlayer player: battlefield.players) {
-								send(client, "joined " + String.valueOf(Color.rgba8888(player.color)));
+								send(client, "joined " + String.valueOf(Color.rgba8888(player.color))+" "+player.x+" "+player.y+" "+player.dir);
 							}
 							send(client, "id " + battlefield.players.indexOf(new_player, true));
 							for (Socket other: clients) {
 								if (other != client) {
-									send(other, "joined "+String.valueOf(Color.rgba8888(new_player.color)));
+									send(other, "joined "+String.valueOf(Color.rgba8888(new_player.color))+" "+new_player.x+" "+new_player.y+" "+new_player.dir);
 								}
 							}
 						} else if (command.equals("move")) {
 							int direction = Integer.valueOf(message.split(" ")[1]);
 							Gdx.app.log("lan", String.valueOf(direction));
+							if (remotes.get(remote).dead) continue;
 							remotes.get(remote).move(direction);
 							int index = battlefield.players.indexOf(remotes.get(remote), true);
 							broadcast("position "+index+" "+remotes.get(remote).x+" "+remotes.get(remote).y+" "+remotes.get(remote).dir);
 						} else if (command.equals("fire")) {
+							if (remotes.get(remote).dead) continue;
 							remotes.get(remote).fire();
 						}
 					}

@@ -4,6 +4,8 @@ import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
 
+import java.util.Random;
+
 /**
  * Created by User on 03.03.2016.
  */
@@ -14,21 +16,33 @@ public class ServerPlayer {
 	int mx, my, mdir;
 	float mtime;
 	float MISSILE_DELAY = 0.1f;
-	boolean fired;
+	float DEATH_DURATION = 1f;
+	boolean fired, dead;
+	float death_time;
 	Color color;
 
 	public ServerPlayer(ServerBattlefield battlefield, Color color) {
 		this.color = color;
 		this.battlefield = battlefield;
 		this.dir = 0;
+		this.fired = false;
+		this.dead = false;
 	}
 
 	public void move_to(int x, int y){
+		if (dead) return;
 		this.x = x;
 		this.y = y;
 	}
 
+	public void spawn() {
+		Random random = new Random();
+		x = random.nextInt(16);
+		y = random.nextInt(16);
+	}
+
 	public void move(int direction) {
+		if (dead) return;
 		dir = direction;
 		int new_x = x;
 		int new_y = y;
@@ -45,6 +59,7 @@ public class ServerPlayer {
 	}
 
 	public void fire() {
+		if (dead) return;
 		if (fired) return;
 		mx = x;
 		my = y;
@@ -53,7 +68,28 @@ public class ServerPlayer {
 		fired = true;
 	}
 
+	public void destroy_missile() {
+		fired = false;
+	}
+
+	public void die() {
+		dead = true;
+		death_time = 0;
+	}
+
 	public boolean update(float delta) {
+		if (dead) {
+			death_time += delta;
+			if (death_time > DEATH_DURATION) {
+				dead = false;
+				spawn();
+				return true;
+			}
+		}
+		return false;
+	}
+
+	public boolean update_missile(float delta) {
 		if (fired) {
 			mtime -= delta;
 			if (mtime < 0) {
@@ -78,7 +114,7 @@ public class ServerPlayer {
 					mx = new_x;
 					my = new_y;
 				} else {
-					fired = false;
+					destroy_missile();
 				}
 				return true;
 			}

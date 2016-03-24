@@ -36,10 +36,11 @@ public class GameScreen implements Screen {
 		region = new TextureRegion(texture, 16, 0, 1, 1);
 		sprite = new Sprite(texture, 0, 0, 16, 16);
 		sprite2 = new Sprite(texture, 0, 16, 16, 16);
+		Sprite death = new Sprite(texture, 0, 32, 16, 16);
 
 		arrows = new Texture(Gdx.files.internal("dpad.png"));
 
-		battlefield = new Battlefield(186, 0, 16, 16, sprite, sprite2);
+		battlefield = new Battlefield(186, 0, 16, 16, sprite, sprite2, death);
 		dpad = new Dpad(64, 64, arrows);
 		cursorx = 0;
 		cursory = 0;
