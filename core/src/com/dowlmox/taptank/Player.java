@@ -29,6 +29,7 @@ public class Player {
 		Gdx.app.log("color", "color: r"+String.valueOf(color.r)+", g"+String.valueOf(color.g)+", b"+String.valueOf(color.b)+", a"+String.valueOf(color.a));
 		this.color = color;
 		this.dead = false;
+		this.score = 0;
 	}
 
 	public void move_to(int x, int y){

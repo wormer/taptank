@@ -59,6 +59,10 @@ public class GameScreen implements Screen {
 		game.batch.setProjectionMatrix(camera.combined);
 		game.batch.begin();
 		battlefield.draw(game.batch);
+		for (int index=0; index<battlefield.players.size; index++) {
+			game.font.setColor(battlefield.players.get(index).color);
+			game.font.draw(game.batch, String.valueOf(battlefield.players.get(index).score), 24, game.SCREEN_HEIGHT - 24 * (index+1));
+		}
 		game.batch.setColor(color);
 		dpad.draw(game.batch);
 		game.batch.setColor(1, 0, 0, 1);

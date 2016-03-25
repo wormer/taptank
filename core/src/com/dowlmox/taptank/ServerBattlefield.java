@@ -47,6 +47,8 @@ public class ServerBattlefield {
 					server.broadcast("missile " + players.indexOf(player, true) + " -");
 					player2.die();
 					server.broadcast("die " + players.indexOf(player2, true) + " " + player2.x + " " + player2.y);
+					player.score += 1;
+					server.broadcast("score " + players.indexOf(player, true) + " " + player.score);
 				}
 			}
 			if (player.update_missile(delta)) {

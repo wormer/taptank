@@ -27,6 +27,7 @@ public class ServerPlayer {
 		this.dir = 0;
 		this.fired = false;
 		this.dead = false;
+		this.score = 0;
 	}
 
 	public void move_to(int x, int y){
