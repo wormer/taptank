@@ -1,6 +1,7 @@
 package com.dowlmox.taptank;
 
 import com.badlogic.gdx.Gdx;
+import com.badlogic.gdx.InputAdapter;
 import com.badlogic.gdx.Screen;
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.GL20;
@@ -26,8 +27,8 @@ public class GameScreen implements Screen {
 	Dpad dpad;
 	Color color;
 
-	public GameScreen(TapTank game, String server_ip, Color color) {
-		this.game = game;
+	public GameScreen(TapTank application, String server_ip, Color color) {
+		this.game = application;
 		this.color = color;
 
 		camera = new OrthographicCamera();
@@ -50,6 +51,31 @@ public class GameScreen implements Screen {
 			game.client.listen(battlefield);
 			game.client.send("hello "+String.valueOf(Color.rgba8888(color)));
 		}
+
+		Gdx.input.setInputProcessor(new InputAdapter() {
+			@Override
+			public boolean touchDown (int x, int y, int pointer, int button) {
+				Vector3 touchPos = new Vector3();
+				touchPos.set(x, y, 0);
+				camera.unproject(touchPos);
+				cursorx = touchPos.x;
+				cursory = touchPos.y;
+				if (touchPos.x > 186) {
+					game.client.send("fire");
+				}
+				int dir = dpad.touch(touchPos);
+				if (dir >= 0) {
+					game.client.send("move "+String.valueOf(dir));
+				}
+				return true; // event was handled
+			}
+
+			@Override
+			public boolean touchUp (int x, int y, int pointer, int button) {
+				// your touch up code here
+				return true; // was handled
+			}
+		});
 	}
 
 	@Override
@@ -81,20 +107,6 @@ public class GameScreen implements Screen {
 			game.server.update(delta);
 		}
 
-		if(Gdx.input.justTouched()) {
-			Vector3 touchPos = new Vector3();
-			touchPos.set(Gdx.input.getX(), Gdx.input.getY(), 0);
-			camera.unproject(touchPos);
-			cursorx = touchPos.x;
-			cursory = touchPos.y;
-			if (touchPos.x > 186) {
-				game.client.send("fire");
-			}
-			int dir = dpad.touch(touchPos);
-			if (dir >= 0) {
-				game.client.send("move "+String.valueOf(dir));
-			}
-		}
 	}
 
 	@Override
