@@ -11,11 +11,13 @@ import com.badlogic.gdx.graphics.g2d.Sprite;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.graphics.g2d.TextureAtlas;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
+import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
 import com.badlogic.gdx.math.Rectangle;
 import com.badlogic.gdx.math.Vector3;
 
 public class TapTank extends Game {
 	SpriteBatch batch;
+	ShapeRenderer shapes;
 	public BitmapFont font;
 	public LANServer server;
 	public LANClient client;
@@ -24,6 +26,7 @@ public class TapTank extends Game {
 
 	public void create () {
 		batch = new SpriteBatch();
+		shapes = new ShapeRenderer();
 		font = new BitmapFont();
 		server = new LANServer();
 		client = new LANClient();

@@ -8,6 +8,7 @@ import com.badlogic.gdx.graphics.OrthographicCamera;
 import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.Sprite;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
+import com.badlogic.gdx.graphics.glutils.ShapeRenderer.ShapeType;
 import com.badlogic.gdx.math.Vector3;
 
 /**
@@ -40,7 +41,7 @@ public class GameScreen implements Screen {
 
 		arrows = new Texture(Gdx.files.internal("dpad.png"));
 
-		battlefield = new Battlefield(186, 0, 16, 16, sprite, sprite2, death);
+		battlefield = new Battlefield(200, 1, 16, 16, sprite, sprite2, death);
 		dpad = new Dpad(64, 64, arrows);
 		cursorx = 0;
 		cursory = 0;
@@ -56,6 +57,13 @@ public class GameScreen implements Screen {
 		Gdx.gl.glClearColor(0, 0, 0, 1);
 		Gdx.gl.glClear(GL20.GL_COLOR_BUFFER_BIT);
 		camera.update();
+
+		game.shapes.setProjectionMatrix(camera.combined);
+		game.shapes.begin(ShapeType.Line);
+		game.shapes.setColor(1,1,1,1);
+		game.shapes.rect(200, 1, 256, 256);
+		game.shapes.end();
+
 		game.batch.setProjectionMatrix(camera.combined);
 		game.batch.begin();
 		battlefield.draw(game.batch);
