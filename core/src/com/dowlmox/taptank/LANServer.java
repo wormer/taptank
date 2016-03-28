@@ -106,6 +106,42 @@ public class LANServer {
 		}
 	}
 
+	private void parse(final Socket client, final String message) {
+		new Thread(new Runnable() {
+			@Override
+			public void run() {
+				String remote = client.getRemoteAddress();
+				String command = message.split(" ")[0];
+				if (command.equals("ping")) {
+					send(client, name);
+				} else if (command.equals("hello")) {
+					Color color = new Color(Integer.valueOf(message.split(" ")[1]));
+					ServerPlayer new_player = battlefield.add_player(color);
+					remotes.put(remote, new_player);
+					for (ServerPlayer player: battlefield.players) {
+						send(client, "joined " + String.valueOf(Color.rgba8888(player.color))+" "+player.x+" "+player.y+" "+player.dir);
+					}
+					send(client, "id " + battlefield.players.indexOf(new_player, true));
+					for (Socket other: clients) {
+						if (other != client) {
+							send(other, "joined "+String.valueOf(Color.rgba8888(new_player.color))+" "+new_player.x+" "+new_player.y+" "+new_player.dir);
+						}
+					}
+				} else if (command.equals("move")) {
+					int direction = Integer.valueOf(message.split(" ")[1]);
+					Gdx.app.log("lan", String.valueOf(direction));
+					if (remotes.get(remote).dead) return;
+					remotes.get(remote).move(direction);
+					int index = battlefield.players.indexOf(remotes.get(remote), true);
+					broadcast("position "+index+" "+remotes.get(remote).x+" "+remotes.get(remote).y+" "+remotes.get(remote).dir);
+				} else if (command.equals("fire")) {
+					if (remotes.get(remote).dead) return;
+					remotes.get(remote).fire();
+				}
+			}
+		}).start();
+	}
+
 	private void listen_to_client(final Socket client) {
 		Gdx.app.log("lan", "listening to client: " + client.getRemoteAddress());
 		new Thread(new Runnable() {
@@ -116,34 +152,7 @@ public class LANServer {
 				try {
 					while((message = in.readLine()) != null) {
 						Gdx.app.log("lan", "server in: " + message);
-						String remote = client.getRemoteAddress();
-						String command = message.split(" ")[0];
-						if (command.equals("ping")) {
-							send(client, name);
-						} else if (command.equals("hello")) {
-							Color color = new Color(Integer.valueOf(message.split(" ")[1]));
-							ServerPlayer new_player = battlefield.add_player(color);
-							remotes.put(remote, new_player);
-							for (ServerPlayer player: battlefield.players) {
-								send(client, "joined " + String.valueOf(Color.rgba8888(player.color))+" "+player.x+" "+player.y+" "+player.dir);
-							}
-							send(client, "id " + battlefield.players.indexOf(new_player, true));
-							for (Socket other: clients) {
-								if (other != client) {
-									send(other, "joined "+String.valueOf(Color.rgba8888(new_player.color))+" "+new_player.x+" "+new_player.y+" "+new_player.dir);
-								}
-							}
-						} else if (command.equals("move")) {
-							int direction = Integer.valueOf(message.split(" ")[1]);
-							Gdx.app.log("lan", String.valueOf(direction));
-							if (remotes.get(remote).dead) continue;
-							remotes.get(remote).move(direction);
-							int index = battlefield.players.indexOf(remotes.get(remote), true);
-							broadcast("position "+index+" "+remotes.get(remote).x+" "+remotes.get(remote).y+" "+remotes.get(remote).dir);
-						} else if (command.equals("fire")) {
-							if (remotes.get(remote).dead) continue;
-							remotes.get(remote).fire();
-						}
+						parse(client, new String(message));
 					}
 				} catch (IOException e) {
 					Gdx.app.log("lan", "server in error:", e);
