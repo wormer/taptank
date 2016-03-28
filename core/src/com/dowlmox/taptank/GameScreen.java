@@ -17,6 +17,7 @@ import com.badlogic.gdx.math.Vector3;
 public class GameScreen implements Screen {
 	final TapTank game;
 
+	Texture bg;
 	Texture texture, arrows, tanks, missiles, map;
 	TextureRegion region;
 	Sprite tank, tank_paint, missile, missile_paint;
@@ -32,6 +33,8 @@ public class GameScreen implements Screen {
 
 		camera = new OrthographicCamera();
 		camera.setToOrtho(false, game.SCREEN_WIDTH, game.SCREEN_HEIGHT);
+
+		bg = new Texture(Gdx.files.internal("bg.png"));
 
 		texture = new Texture(Gdx.files.internal("sprites.png"));
 		region = new TextureRegion(texture, 16, 0, 1, 1);
@@ -50,8 +53,8 @@ public class GameScreen implements Screen {
 
 		map = new Texture(Gdx.files.internal("map.png"));
 
-		battlefield = new Battlefield(200, 1, 16, 16, map, tank, tank_paint, missile, missile_paint, death);
-		dpad = new Dpad(64, 64, arrows);
+		battlefield = new Battlefield(193, 7, 16, 16, map, tank, tank_paint, missile, missile_paint, death);
+		dpad = new Dpad(71, 71, arrows);
 		cursorx = 0;
 		cursory = 0;
 
@@ -94,6 +97,8 @@ public class GameScreen implements Screen {
 
 		game.batch.setProjectionMatrix(camera.combined);
 		game.batch.begin();
+		game.batch.setColor(1, 1, 1, 1);
+		game.batch.draw(bg, 0, 0);
 		battlefield.draw(game.batch);
 		for (int index=0; index<battlefield.players.size; index++) {
 			game.font.setColor(battlefield.players.get(index).color);
