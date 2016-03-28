@@ -24,6 +24,12 @@ public class ServerBattlefield {
 		players.add(player);
 		return player;
 	}
+
+	public void remove_player(ServerPlayer player) {
+		server.broadcast("bye " + players.indexOf(player, true));
+		players.removeValue(player, true);
+	}
+
 	public boolean is_clear(int x, int y) {
 		if (x < 0 || x >= width || y < 0 || y >= height) {
 			return false;

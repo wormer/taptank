@@ -158,6 +158,7 @@ public class LANServer {
 					Gdx.app.log("lan", "server in error:", e);
 				}
 				Gdx.app.log("lan", "listened to client: " + client.getRemoteAddress());
+				battlefield.remove_player(remotes.get(client.getRemoteAddress()));
 				clients.remove(client);
 			}
 		}).start();
