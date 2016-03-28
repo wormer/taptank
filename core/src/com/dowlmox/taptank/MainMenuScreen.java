@@ -39,8 +39,9 @@ public class MainMenuScreen implements Screen {
 		game.batch.setProjectionMatrix(camera.combined);
 
 		game.batch.begin();
+		game.font.draw(game.batch, "version: "+game.VERSION, 0, game.SCREEN_HEIGHT);
 		for (int i=0; i<ips.size(); i++) {
-			game.font.draw(game.batch, "your ip: "+ips.get(i), 0, game.SCREEN_HEIGHT-i*12);
+			game.font.draw(game.batch, "your ip: "+ips.get(i), 0, game.SCREEN_HEIGHT-(i+1)*12);
 		}
 		if (game.server.is_running()) {
 			game.font.draw(game.batch, "server running", 0, 12);
