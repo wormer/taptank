@@ -9,7 +9,6 @@ import com.badlogic.gdx.graphics.OrthographicCamera;
 import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.Sprite;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
-import com.badlogic.gdx.graphics.glutils.ShapeRenderer.ShapeType;
 import com.badlogic.gdx.math.Vector3;
 
 /**
@@ -18,9 +17,9 @@ import com.badlogic.gdx.math.Vector3;
 public class GameScreen implements Screen {
 	final TapTank game;
 
-	Texture texture, arrows;
+	Texture texture, arrows, tanks, missiles, map;
 	TextureRegion region;
-	Sprite sprite, sprite2;
+	Sprite tank, tank_paint, missile, missile_paint;
 	private OrthographicCamera camera;
 	float cursorx, cursory;
 	Battlefield battlefield;
@@ -36,13 +35,22 @@ public class GameScreen implements Screen {
 
 		texture = new Texture(Gdx.files.internal("sprites.png"));
 		region = new TextureRegion(texture, 16, 0, 1, 1);
-		sprite = new Sprite(texture, 0, 0, 16, 16);
-		sprite2 = new Sprite(texture, 0, 16, 16, 16);
+		missile = new Sprite(texture, 0, 16, 16, 16);
 		Sprite death = new Sprite(texture, 0, 32, 16, 16);
 
 		arrows = new Texture(Gdx.files.internal("dpad.png"));
 
-		battlefield = new Battlefield(200, 1, 16, 16, sprite, sprite2, death);
+		tanks = new Texture(Gdx.files.internal("tanks.png"));
+		tank = new Sprite(tanks, 0, 0, 16, 16);
+		tank_paint = new Sprite(tanks, 0, 16, 16, 16);
+
+		missiles = new Texture(Gdx.files.internal("missiles.png"));
+		missile = new Sprite(missiles, 0, 0, 16, 16);
+		missile_paint = new Sprite(missiles, 0, 16, 16, 16);
+
+		map = new Texture(Gdx.files.internal("map.png"));
+
+		battlefield = new Battlefield(200, 1, 16, 16, map, tank, tank_paint, missile, missile_paint, death);
 		dpad = new Dpad(64, 64, arrows);
 		cursorx = 0;
 		cursory = 0;
@@ -83,12 +91,6 @@ public class GameScreen implements Screen {
 		Gdx.gl.glClearColor(0, 0, 0, 1);
 		Gdx.gl.glClear(GL20.GL_COLOR_BUFFER_BIT);
 		camera.update();
-
-		game.shapes.setProjectionMatrix(camera.combined);
-		game.shapes.begin(ShapeType.Line);
-		game.shapes.setColor(1,1,1,1);
-		game.shapes.rect(200, 1, 256, 256);
-		game.shapes.end();
 
 		game.batch.setProjectionMatrix(camera.combined);
 		game.batch.begin();

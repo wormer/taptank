@@ -1,6 +1,7 @@
 package com.dowlmox.taptank;
 
 import com.badlogic.gdx.graphics.Color;
+import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.utils.Array;
@@ -11,14 +12,20 @@ import com.badlogic.gdx.utils.Array;
 public class Battlefield implements LANCaller {
 	int x, y;
 	int width, height;
+	Texture map;
 	TextureRegion tank;
+	TextureRegion tank_paint;
 	TextureRegion missile;
+	TextureRegion missile_paint;
 	TextureRegion death;
 	Array<Player> players;
 
-	public Battlefield(int x, int y, int width, int height, TextureRegion tank, TextureRegion missile, TextureRegion death) {
+	public Battlefield(int x, int y, int width, int height, Texture map, TextureRegion tank, TextureRegion tank_paint, TextureRegion missile, TextureRegion missile_paint, TextureRegion death) {
+		this.map = map;
 		this.tank = tank;
+		this.tank_paint = tank_paint;
 		this.missile = missile;
+		this.missile_paint = missile_paint;
 		this.death = death;
 		this.x = x;
 		this.y = y;
@@ -28,12 +35,14 @@ public class Battlefield implements LANCaller {
 	}
 
 	public Player add_player(Color color) {
-		Player player = new Player(this, tank, missile, death, color);
+		Player player = new Player(this, tank, tank_paint, missile, missile_paint, death, color);
 		players.add(player);
 		return player;
 	}
 
 	public void draw(SpriteBatch batch) {
+		batch.setColor(1, 1, 1, 1);
+		batch.draw(map, x, y);
 		for (Player player: players) {
 			player.draw(x, y, batch);
 		}
