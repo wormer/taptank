@@ -84,7 +84,7 @@ public class Battlefield implements LANCaller {
 			players.get(index).score = score;
 		} else if (command.equals("bye")) {
 			int index = Integer.valueOf(message.split(" ")[1]);
-			players.removeIndex(index);
+			players.get(index).disconnect();
 		}
 	}
 

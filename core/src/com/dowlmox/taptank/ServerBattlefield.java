@@ -27,7 +27,7 @@ public class ServerBattlefield {
 
 	public void remove_player(ServerPlayer player) {
 		server.broadcast("bye " + players.indexOf(player, true));
-		players.removeValue(player, true);
+		player.disconnect();
 	}
 
 	public boolean is_clear(int x, int y) {
