@@ -74,6 +74,14 @@ public class GameScreen implements Screen {
 				if (touchPos.x > 186) {
 					game.client.send("fire");
 				}
+				if (touchPos.y > game.SCREEN_HEIGHT * 3/4 && touchPos.x < 100) {
+					game.client.dispose();
+					if (game.server.is_running()) {
+						game.server.stop();
+					}
+					game.setScreen(new MainMenuScreen(game));
+					dispose();
+				}
 				int dir = dpad.touch(touchPos);
 				if (dir >= 0) {
 					game.client.send("move "+String.valueOf(dir));
@@ -99,11 +107,13 @@ public class GameScreen implements Screen {
 		game.batch.begin();
 		game.batch.setColor(1, 1, 1, 1);
 		game.batch.draw(bg, 0, 0);
+		game.font.setColor(1, 1, 1, 1);
+		game.font.draw(game.batch, "[ E X I T ]", 24, game.SCREEN_HEIGHT - 24);
 		battlefield.draw(game.batch);
 		int index = 0;
 		for (Player player: battlefield.players.values()) {
 			game.font.setColor(player.color);
-			game.font.draw(game.batch, String.valueOf(player.score), 24, game.SCREEN_HEIGHT - 24 * (index+1));
+			game.font.draw(game.batch, String.valueOf(player.score), 160, game.SCREEN_HEIGHT - 24 * (index+1));
 			index ++;
 		}
 		game.batch.setColor(color);

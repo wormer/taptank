@@ -30,7 +30,6 @@ public class LANServer {
 	public LANServer() {
 		server = null;
 		clients = new ArrayList<Socket>();
-		battlefield = new ServerBattlefield(this, 16, 16);
 		remotes = new HashMap<String, Integer>();
 	}
 
@@ -49,6 +48,7 @@ public class LANServer {
 	public void run(String server_name) {
 		this.name = server_name;
 		if (server != null) return;
+		battlefield = new ServerBattlefield(this, 16, 16);
 		new Thread(new Runnable() {
 			@Override
 			public void run() {
