@@ -11,7 +11,7 @@ public class TapTank extends Game {
 	public LANClient client;
 	int SCREEN_WIDTH = 456;
 	int SCREEN_HEIGHT = 270;
-	int VERSION = 1;
+	int VERSION = 2;
 
 	public void create () {
 		batch = new SpriteBatch();

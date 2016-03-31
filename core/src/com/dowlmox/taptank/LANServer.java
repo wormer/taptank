@@ -24,13 +24,13 @@ public class LANServer {
 	private String name;
 	private List<Socket> clients;
 	private ServerBattlefield battlefield;
-	private Map<String, ServerPlayer> remotes;
+	private Map<String, Integer> remotes;
 
 	public LANServer() {
 		server = null;
 		clients = new ArrayList<Socket>();
 		battlefield = new ServerBattlefield(this, 16, 16);
-		remotes = new HashMap<String, ServerPlayer>();
+		remotes = new HashMap<String, Integer>();
 	}
 
 	public boolean is_running() {
@@ -111,32 +111,39 @@ public class LANServer {
 			@Override
 			public void run() {
 				String remote = client.getRemoteAddress();
-				String command = message.split(" ")[0];
+				String[] parts = message.split(" ");
+				String command = parts[0];
 				if (command.equals("ping")) {
 					send(client, name);
 				} else if (command.equals("hello")) {
-					Color color = new Color(Integer.valueOf(message.split(" ")[1]));
-					ServerPlayer new_player = battlefield.add_player(color);
-					remotes.put(remote, new_player);
-					for (ServerPlayer player: battlefield.players) {
-						send(client, "joined " + String.valueOf(Color.rgba8888(player.color))+" "+player.x+" "+player.y+" "+player.dir);
+					Color color = new Color(Integer.valueOf(parts[1]));
+					Integer new_id = battlefield.add_player(color);
+					remotes.put(remote, new_id);
+					for (Map.Entry<Integer, ServerPlayer> entry: battlefield.players.entrySet()) {
+						Integer id = entry.getKey();
+						ServerPlayer player = entry.getValue();
+						send(client, "joined " + id + " " + String.valueOf(Color.rgba8888(player.color))+" "+player.x+" "+player.y+" "+player.dir);
 					}
-					send(client, "id " + battlefield.players.indexOf(new_player, true));
+					send(client, "id " + new_id);
+					ServerPlayer new_player = battlefield.players.get(new_id);
 					for (Socket other: clients) {
 						if (other != client) {
-							send(other, "joined "+String.valueOf(Color.rgba8888(new_player.color))+" "+new_player.x+" "+new_player.y+" "+new_player.dir);
+							send(other, "joined " + new_id + " " + String.valueOf(Color.rgba8888(new_player.color))+" "+new_player.x+" "+new_player.y+" "+new_player.dir);
 						}
 					}
 				} else if (command.equals("move")) {
-					int direction = Integer.valueOf(message.split(" ")[1]);
+					int direction = Integer.valueOf(parts[1]);
 					Gdx.app.log("lan", String.valueOf(direction));
-					if (remotes.get(remote).dead) return;
-					remotes.get(remote).move(direction);
-					int index = battlefield.players.indexOf(remotes.get(remote), true);
-					broadcast("position "+index+" "+remotes.get(remote).x+" "+remotes.get(remote).y+" "+remotes.get(remote).dir);
+					Integer id = remotes.get(remote);
+					ServerPlayer player = battlefield.players.get(id);
+					if (player == null || player.dead) return;
+					player.move(direction);
+					broadcast("position "+id+" "+player.x+" "+player.y+" "+player.dir);
 				} else if (command.equals("fire")) {
-					if (remotes.get(remote).dead) return;
-					remotes.get(remote).fire();
+					Integer id = remotes.get(remote);
+					ServerPlayer player = battlefield.players.get(id);
+					if (player == null || player.dead) return;
+					player.fire();
 				}
 			}
 		}).start();

@@ -1,33 +1,40 @@
 package com.dowlmox.taptank;
 
 import com.badlogic.gdx.graphics.Color;
-import com.badlogic.gdx.utils.Array;
+
+import java.util.HashMap;
+import java.util.Map;
 
 /**
  * Created by User on 03.03.2016.
  */
 public class ServerBattlefield {
 	int width, height;
-	Array<ServerPlayer> players;
+	HashMap<Integer, ServerPlayer> players;
 	LANServer server;
+	int next_id;
 
 	public ServerBattlefield(LANServer server, int width, int height) {
 		this.server = server;
 		this.width = width;
 		this.height = height;
-		players = new Array<ServerPlayer>();
+		this.next_id = 0;
+		players = new HashMap<Integer, ServerPlayer>();
 	}
 
-	public ServerPlayer add_player(Color color) {
+	synchronized public Integer add_player(Color color) {
 		ServerPlayer player = new ServerPlayer(this, color);
 		player.spawn();
-		players.add(player);
-		return player;
+		Integer new_id = new Integer(next_id);
+		players.put(new_id, player);
+		next_id ++;
+		return new_id;
 	}
 
-	public void remove_player(ServerPlayer player) {
-		server.broadcast("bye " + players.indexOf(player, true));
-		player.disconnect();
+	public void remove_player(Integer id) {
+		if (id == null) return;
+		server.broadcast("bye " + id);
+		players.remove(id);
 	}
 
 	public boolean is_clear(int x, int y) {
@@ -38,22 +45,24 @@ public class ServerBattlefield {
 	}
 
 	public void update(float delta) {
-		for (int i=0; i<players.size; i++) {
-			ServerPlayer player = players.get(i);
-			for (int j=0; j<players.size; j++) {
-				if (i == j) continue;
-				ServerPlayer player2 = players.get(j);
+		for (Map.Entry<Integer, ServerPlayer> entry: players.entrySet()) {
+			ServerPlayer player = entry.getValue();
+			Integer id = entry.getKey();
+			for (Map.Entry<Integer, ServerPlayer> entry2: players.entrySet()) {
+				ServerPlayer player2 = entry2.getValue();
+				Integer id2 = entry2.getKey();
+				if (entry == entry2) continue;
 				if (player.fired && !player2.dead && player.mx == player2.x && player.my == player2.y) {
 					player.destroy_missile();
-					server.broadcast("missile " + players.indexOf(player, true) + " -");
+					server.broadcast("missile " + id + " -");
 					player2.die();
-					server.broadcast("die " + players.indexOf(player2, true) + " " + player2.x + " " + player2.y);
+					server.broadcast("die " + id2 + " " + player2.x + " " + player2.y);
 					player.score += 1;
-					server.broadcast("score " + players.indexOf(player, true) + " " + player.score);
+					server.broadcast("score " + id + " " + player.score);
 				}
 			}
 			if (player.update_missile(delta)) {
-				int index = players.indexOf(player, true);
+				int index = id;
 				if (player.fired) {
 					server.broadcast("missile " + index + " " + player.mx + " " + player.my + " " + player.mdir);
 				} else {
@@ -61,7 +70,7 @@ public class ServerBattlefield {
 				}
 			}
 			if (player.update(delta)) {
-				server.broadcast("position " + players.indexOf(player, true) + " " + player.x + " " + player.y + " " + player.dir);
+				server.broadcast("position " + id + " " + player.x + " " + player.y + " " + player.dir);
 			}
 		}
 	}

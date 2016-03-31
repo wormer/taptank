@@ -15,12 +15,11 @@ public class ServerPlayer {
 	float mtime;
 	float MISSILE_DELAY = 0.1f;
 	float DEATH_DURATION = 1f;
-	boolean active, fired, dead;
+	boolean fired, dead;
 	float death_time;
 	Color color;
 
 	public ServerPlayer(ServerBattlefield battlefield, Color color) {
-		this.active = true;
 		this.color = color;
 		this.battlefield = battlefield;
 		this.dir = 0;
@@ -77,12 +76,7 @@ public class ServerPlayer {
 		death_time = 0;
 	}
 
-	public void disconnect() {
-		active = false;
-	}
-
 	public boolean update(float delta) {
-		if (!active) return false;
 		if (dead) {
 			death_time += delta;
 			if (death_time > DEATH_DURATION) {
@@ -95,7 +89,6 @@ public class ServerPlayer {
 	}
 
 	public boolean update_missile(float delta) {
-		if (!active) return false;
 		if (fired) {
 			mtime -= delta;
 			if (mtime < 0) {

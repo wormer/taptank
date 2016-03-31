@@ -14,11 +14,10 @@ public class Player {
 	int x, y, dir;
 	int score;
 	int mx, my, mdir;
-	boolean active, fired, dead;
+	boolean fired, dead;
 	Color color;
 
 	public Player(Battlefield battlefield, TextureRegion tank, TextureRegion tank_paint, TextureRegion missile, TextureRegion missile_paint, TextureRegion death, Color color) {
-		this.active = true;
 		this.battlefield = battlefield;
 		this.tank = tank;
 		this.tank_paint = tank_paint;
@@ -59,12 +58,7 @@ public class Player {
 		dead = true;
 	}
 
-	public void disconnect() {
-		active = false;
-	}
-
 	public void draw(int offsetX, int offsetY, SpriteBatch batch) {
-		if (!active) return;
 		if (dead) {
 			batch.setColor(1, 1, 1, 1);
 			batch.draw(death, offsetX + x * 16, offsetY + y * 16, 8, 8, 16, 16, 1f, 1f, dir * 90);

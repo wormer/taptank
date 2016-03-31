@@ -4,7 +4,8 @@ import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
-import com.badlogic.gdx.utils.Array;
+
+import java.util.HashMap;
 
 /**
  * Created by User on 03.03.2016.
@@ -18,7 +19,7 @@ public class Battlefield implements LANCaller {
 	TextureRegion missile;
 	TextureRegion missile_paint;
 	TextureRegion death;
-	Array<Player> players;
+	HashMap<Integer, Player> players;
 
 	public Battlefield(int x, int y, int width, int height, Texture map, TextureRegion tank, TextureRegion tank_paint, TextureRegion missile, TextureRegion missile_paint, TextureRegion death) {
 		this.map = map;
@@ -31,60 +32,61 @@ public class Battlefield implements LANCaller {
 		this.y = y;
 		this.width = width;
 		this.height = height;
-		players = new Array<Player>();
+		players = new HashMap<Integer, Player>();
 	}
 
-	public Player add_player(Color color) {
+	public Player add_player(Integer id, Color color) {
 		Player player = new Player(this, tank, tank_paint, missile, missile_paint, death, color);
-		players.add(player);
+		players.put(id, player);
 		return player;
 	}
 
 	public void draw(SpriteBatch batch) {
 		batch.setColor(1, 1, 1, 1);
 		batch.draw(map, x, y);
-		for (Player player: players) {
+		for (Player player: players.values()) {
 			player.draw(x, y, batch);
 		}
 	}
 
 	public void client_received(LANClient client, String message) {
-		String command = message.split(" ")[0];
+		String[] parts = message.split(" ");
+		String command = parts[0];
+		Integer id = Integer.valueOf(parts[1]);
+		Player player = players.get(id);
+		if (player == null && !(command.equals("joined") || command.equals("bye"))) {
+			return;
+		}
 		if (command.equals("joined")) {
-			Color color = new Color(Integer.valueOf(message.split(" ")[1]));
-			Player player = add_player(color);
-			int x = Integer.valueOf(message.split(" ")[2]);
-			int y = Integer.valueOf(message.split(" ")[3]);
-			int dir = Integer.valueOf(message.split(" ")[4]);
+			Color color = new Color(Integer.valueOf(parts[2]));
+			player = add_player(id, color);
+			int x = Integer.valueOf(parts[3]);
+			int y = Integer.valueOf(parts[4]);
+			int dir = Integer.valueOf(parts[5]);
 			player.move_to(x, y, dir);
 		} else if (command.equals("position")) {
-			int index = Integer.valueOf(message.split(" ")[1]);
-			int x = Integer.valueOf(message.split(" ")[2]);
-			int y = Integer.valueOf(message.split(" ")[3]);
-			int dir = Integer.valueOf(message.split(" ")[4]);
-			players.get(index).move_to(x, y, dir);
+			int x = Integer.valueOf(parts[2]);
+			int y = Integer.valueOf(parts[3]);
+			int dir = Integer.valueOf(parts[4]);
+			player.move_to(x, y, dir);
 		} else if (command.equals("missile")) {
-			int index = Integer.valueOf(message.split(" ")[1]);
-			if (message.split(" ")[2].equals("-")) {
-				players.get(index).destroy_missile();
+			if (parts[2].equals("-")) {
+				player.destroy_missile();
 			} else {
-				int mx = Integer.valueOf(message.split(" ")[2]);
-				int my = Integer.valueOf(message.split(" ")[3]);
-				int mdir = Integer.valueOf(message.split(" ")[4]);
-				players.get(index).move_missile_to(mx, my, mdir);
+				int mx = Integer.valueOf(parts[2]);
+				int my = Integer.valueOf(parts[3]);
+				int mdir = Integer.valueOf(parts[4]);
+				player.move_missile_to(mx, my, mdir);
 			}
 		} else if (command.equals("die")) {
-			int index = Integer.valueOf(message.split(" ")[1]);
-			int x = Integer.valueOf(message.split(" ")[2]);
-			int y = Integer.valueOf(message.split(" ")[3]);
-			players.get(index).die(x, y);
+			int x = Integer.valueOf(parts[2]);
+			int y = Integer.valueOf(parts[3]);
+			player.die(x, y);
 		} else if (command.equals("score")) {
-			int index = Integer.valueOf(message.split(" ")[1]);
-			int score = Integer.valueOf(message.split(" ")[2]);
-			players.get(index).score = score;
+			int score = Integer.valueOf(parts[2]);
+			player.score = score;
 		} else if (command.equals("bye")) {
-			int index = Integer.valueOf(message.split(" ")[1]);
-			players.get(index).disconnect();
+			players.remove(id);
 		}
 	}
 

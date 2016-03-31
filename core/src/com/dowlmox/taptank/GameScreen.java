@@ -100,9 +100,11 @@ public class GameScreen implements Screen {
 		game.batch.setColor(1, 1, 1, 1);
 		game.batch.draw(bg, 0, 0);
 		battlefield.draw(game.batch);
-		for (int index=0; index<battlefield.players.size; index++) {
-			game.font.setColor(battlefield.players.get(index).color);
-			game.font.draw(game.batch, String.valueOf(battlefield.players.get(index).score), 24, game.SCREEN_HEIGHT - 24 * (index+1));
+		int index = 0;
+		for (Player player: battlefield.players.values()) {
+			game.font.setColor(player.color);
+			game.font.draw(game.batch, String.valueOf(player.score), 24, game.SCREEN_HEIGHT - 24 * (index+1));
+			index ++;
 		}
 		game.batch.setColor(color);
 		dpad.draw(game.batch);
