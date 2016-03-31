@@ -1,5 +1,6 @@
 package com.dowlmox.taptank;
 
+import com.badlogic.gdx.ApplicationAdapter;
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.Net.Protocol;
 import com.badlogic.gdx.graphics.Color;
@@ -23,7 +24,7 @@ public class LANServer {
 	private ServerSocket server;
 	private String name;
 	private List<Socket> clients;
-	private ServerBattlefield battlefield;
+	ServerBattlefield battlefield;
 	private Map<String, Integer> remotes;
 
 	public LANServer() {
@@ -51,6 +52,7 @@ public class LANServer {
 		new Thread(new Runnable() {
 			@Override
 			public void run() {
+				battlefield.start();
 				ServerSocketHints hints = new ServerSocketHints();
 				hints.acceptTimeout = 0;
 				server = Gdx.net.newServerSocket(Protocol.TCP, 9999, hints);
@@ -59,13 +61,8 @@ public class LANServer {
 		}).start();
 	}
 
-	public void update(float delta) {
-		if (is_running()) {
-			battlefield.update(delta);
-		}
-	}
-
 	public void stop() {
+		battlefield.stopThread();
 		clients.clear();
 		server.dispose();
 		server = null;

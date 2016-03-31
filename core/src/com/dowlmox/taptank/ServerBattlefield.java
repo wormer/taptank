@@ -1,6 +1,8 @@
 package com.dowlmox.taptank;
 
+import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.graphics.Color;
+import com.badlogic.gdx.utils.TimeUtils;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -8,11 +10,16 @@ import java.util.Map;
 /**
  * Created by User on 03.03.2016.
  */
-public class ServerBattlefield {
+public class ServerBattlefield extends Thread {
 	int width, height;
 	HashMap<Integer, ServerPlayer> players;
 	LANServer server;
 	int next_id;
+	private boolean m_runing;
+	private long m_timeBegin;
+	private long m_timeDiff;
+	private long m_sleepTime;
+	private final static float FRAMERATE = 100f;
 
 	public ServerBattlefield(LANServer server, int width, int height) {
 		this.server = server;
@@ -42,6 +49,44 @@ public class ServerBattlefield {
 			return false;
 		}
 		return true;
+	}
+
+	@Override
+	public void run() {
+		m_runing = true;
+		Gdx.app.log("logic", "Started");
+		while (m_runing) {
+			m_timeBegin = TimeUtils.millis();
+			synchronized (server.battlefield) {
+				update(1f / ServerBattlefield.FRAMERATE);
+			}
+			m_timeDiff = TimeUtils.millis() - m_timeBegin;
+			m_sleepTime = (long) (1f / ServerBattlefield.FRAMERATE * 1000f - m_timeDiff);
+			if (m_sleepTime > 0) {
+				try {
+					Thread.sleep(m_sleepTime);
+				}
+				catch (InterruptedException e) {
+					Gdx.app.error("logic", "Couldn't sleep " + e.getStackTrace());
+				}
+			} else {
+				Gdx.app.error("logic", "we are to slow! " + m_sleepTime); //meight create it dynamic so if you are to slow decrease the framerate till you are not to slow anymore
+			}
+		}
+	}
+
+	public void stopThread() {
+		m_runing = false;
+		boolean retry = true;
+		while (retry) {
+			try {
+				this.join();
+				retry = false;
+			}
+			catch (Exception e) {
+				Gdx.app.error("logic", e.getMessage());
+			}
+		}
 	}
 
 	public void update(float delta) {
