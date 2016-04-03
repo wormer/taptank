@@ -19,6 +19,7 @@ interface LANCaller {
 
 public class LANClient {
 	Socket client;
+	long time = 0;
 
 	public boolean connect(String ip) {
 		SocketHints hints = new SocketHints();
@@ -42,6 +43,12 @@ public class LANClient {
 				Gdx.app.log("lan", "client out error:", e);
 			}
 		}
+	}
+	public void start_timer() {
+		time = System.nanoTime();
+	}
+	public double get_timer() {
+		return (System.nanoTime() - time) / 1e6;
 	}
 	public void listen(final LANCaller caller) {
 		Gdx.app.log("lan", "listening to server: " + client.getRemoteAddress());

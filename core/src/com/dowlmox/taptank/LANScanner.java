@@ -14,11 +14,11 @@ import java.util.List;
  */
 public class LANScanner implements LANCaller{
 	List<LANClient> clients;
-	List<String> servers;
+	List<Triplet<String, String, Integer>> servers;
 
 	public LANScanner() {
 		clients = new ArrayList<LANClient>();
-		servers = new ArrayList<String>();
+		servers = new ArrayList<Triplet<String, String, Integer>>();
 	}
 
 	public List<String> get_ip() {
@@ -52,6 +52,7 @@ public class LANScanner implements LANCaller{
 				if (lan_client.connect(ip)) {
 					lan_client.listen(me);
 					lan_client.send("ping");
+					lan_client.start_timer();
 					clients.add(lan_client);
 				}
 			}
@@ -80,15 +81,18 @@ public class LANScanner implements LANCaller{
 		}).start();
 	}
 
-	public List<String> get_servers() {
+	public List<Triplet<String, String, Integer>> get_servers() {
 		return servers;
 	}
 
 	public void client_received(LANClient client, String message) {
 		//servers.add(message + " " + client.client.getRemoteAddress());
-		String label = client.client.getRemoteAddress().split(":")[0].replace("/","");
+		String ip = client.client.getRemoteAddress().split(":")[0].replace("/","");
+		String label = message;
+		Integer latency = (int) Math.round(client.get_timer());
 		if (!servers.contains(label)) {
-			servers.add(label);
+			Triplet<String, String, Integer> server_info = new Triplet(ip, label, latency);
+			servers.add(server_info);
 		}
 		client.dispose();
 	}

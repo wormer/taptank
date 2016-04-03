@@ -18,7 +18,7 @@ public class MainMenuScreen implements Screen {
 	final TapTank game;
 	OrthographicCamera camera;
 	List<String> ips;
-	List<String> servers;
+	List<Triplet<String, String, Integer>> servers;
 	List<String> clients;
 	LANScanner scanner;
 
@@ -57,10 +57,11 @@ public class MainMenuScreen implements Screen {
 		if (servers != null) {
 			game.font.draw(game.batch, "local servers:", game.SCREEN_WIDTH / 2, game.SCREEN_HEIGHT);
 			for (int i = 0; i < servers.size(); i++) {
-				game.font.draw(game.batch, servers.get(i), game.SCREEN_WIDTH / 2, game.SCREEN_HEIGHT - 12 - i * 12);
+				Triplet<String, String, Integer> server = servers.get(i);
+				game.font.draw(game.batch, server.getB() + " (" + server.getA() + ") " + server.getC(), game.SCREEN_WIDTH / 2, game.SCREEN_HEIGHT - 12 - i * 12);
 			}
 			if (servers.size() > 0) {
-				game.font.draw(game.batch, "connect to server " + servers.get(0), game.SCREEN_WIDTH / 2, 12);
+				game.font.draw(game.batch, "connect to server " + servers.get(0).getA(), game.SCREEN_WIDTH / 2, 12);
 			}
 		}
 		game.batch.end();
@@ -87,7 +88,7 @@ public class MainMenuScreen implements Screen {
 						if (game.server.is_running()) {
 							game.server.stop();
 						}
-						game.setScreen(new GameScreen(game, servers.get(0), color));
+						game.setScreen(new GameScreen(game, servers.get(0).getA(), color));
 						dispose();
 					}
 				}
