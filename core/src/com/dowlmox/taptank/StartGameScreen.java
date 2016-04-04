@@ -1,6 +1,7 @@
 package com.dowlmox.taptank;
 
 import com.badlogic.gdx.Gdx;
+import com.badlogic.gdx.Input;
 import com.badlogic.gdx.Screen;
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.GL20;
@@ -19,12 +20,14 @@ public class StartGameScreen implements Screen {
 	OrthographicCamera camera;
 	List<String> ips;
 	List<String> clients;
+	String server_name;
 
 	public StartGameScreen(final TapTank game) {
 		this.game = game;
 		camera = new OrthographicCamera();
 		camera.setToOrtho(false, game.SCREEN_WIDTH, game.SCREEN_HEIGHT);
 		ips = new LANScanner().get_ip();
+		server_name = "taptank";
 	}
 
 	@Override
@@ -39,8 +42,9 @@ public class StartGameScreen implements Screen {
 		game.font.setColor(0, 1, 1, 1);
 		game.font.draw(game.batch, "START LAN GAME", 0, game.SCREEN_HEIGHT);
 		game.font.draw(game.batch, "[ MAIN MENU ]", 0, 13);
+		game.font.draw(game.batch, "Server name: "+server_name, game.SCREEN_WIDTH / 2, game.SCREEN_HEIGHT);
 		for (int i=0; i<ips.size(); i++) {
-			game.font.draw(game.batch, "your ip: "+ips.get(i), game.SCREEN_WIDTH / 2, game.SCREEN_HEIGHT-i*12);
+			game.font.draw(game.batch, "your ip: "+ips.get(i), game.SCREEN_WIDTH / 2, game.SCREEN_HEIGHT-(i+1)*12);
 		}
 		if (game.server.is_running()) {
 			game.font.draw(game.batch, "server running", game.SCREEN_WIDTH / 2, 12);
@@ -64,10 +68,15 @@ public class StartGameScreen implements Screen {
 					} else {
 						float random = new Random().nextFloat();
 						Color color = new Color(0.5f+0.5f*MathUtils.sin(2*MathUtils.PI*random), 0.5f+0.5f*MathUtils.sin(2*MathUtils.PI*(random+1/3f)), 0.5f+0.5f*MathUtils.sin(2*MathUtils.PI*(random+2/3f)), 1);
-						game.server.run("taptank");
+						game.server.run(server_name);
 						game.setScreen(new GameScreen(game, "127.0.0.1", color));
 						dispose();
 					}
+				} else {
+					final Screen screen = this;
+					TextInput listener = new TextInput();
+					listener.setScreen(this);
+					Gdx.input.getTextInput(listener, "Server name", server_name, "");
 				}
 			} else {
 				if (touchPos.y < game.SCREEN_HEIGHT / 2) {
