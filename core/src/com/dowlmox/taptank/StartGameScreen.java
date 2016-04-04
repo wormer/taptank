@@ -73,9 +73,13 @@ public class StartGameScreen implements Screen {
 						dispose();
 					}
 				} else {
-					final Screen screen = this;
+					final StartGameScreen screen = this;
 					TextInput listener = new TextInput();
-					listener.setScreen(this);
+					listener.setCallback(new TextInputCallback(){
+						public void text_input(String text) {
+							screen.server_name = text;
+						}
+					});
 					Gdx.input.getTextInput(listener, "Server name", server_name, "");
 				}
 			} else {
