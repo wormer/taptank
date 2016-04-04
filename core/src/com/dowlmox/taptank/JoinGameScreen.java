@@ -40,6 +40,7 @@ public class JoinGameScreen implements Screen {
 		game.batch.begin();
 		game.font.setColor(1, 1, 0, 1);
 		game.font.draw(game.batch, "JOIN LAN GAME", 0, game.SCREEN_HEIGHT);
+		game.font.draw(game.batch, "click to enter server ip", 0, game.SCREEN_HEIGHT - 24);
 		game.font.draw(game.batch, "[ MAIN MENU ]", 0, 13);
 		servers = scanner.get_servers();
 		if (servers != null) {
@@ -84,6 +85,18 @@ public class JoinGameScreen implements Screen {
 				if (touchPos.y < game.SCREEN_HEIGHT / 2) {
 					game.setScreen(new MainMenuScreen(game));
 					dispose();
+				} else {
+					TextInput listener = new TextInput();
+					listener.setCallback(new TextInputCallback() {
+						@Override
+						public void text_input(String text) {
+							float random = new Random().nextFloat();
+							Color color = new Color(0.5f+0.5f* MathUtils.sin(2 * MathUtils.PI * random), 0.5f+0.5f*MathUtils.sin(2*MathUtils.PI*(random+1/3f)), 0.5f+0.5f*MathUtils.sin(2*MathUtils.PI*(random+2/3f)), 1);
+							game.setScreen(new GameScreen(game, text, color));
+							dispose();
+						}
+					});
+					Gdx.input.getTextInput(listener, "Connect server ip:", "", "");
 				}
 			}
 		}
