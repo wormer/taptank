@@ -1,4 +1,4 @@
-package com.dowlmox.taptank;
+package com.dowlmox.taptank.Screens;
 
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.Screen;
@@ -7,25 +7,28 @@ import com.badlogic.gdx.graphics.GL20;
 import com.badlogic.gdx.graphics.OrthographicCamera;
 import com.badlogic.gdx.math.MathUtils;
 import com.badlogic.gdx.math.Vector3;
+import com.dowlmox.taptank.*;
+import com.dowlmox.taptank.UI.TextInputCallback;
+import com.dowlmox.taptank.Utils.*;
 
 import java.util.List;
 import java.util.Random;
 
 /**
- * Created by User on 03.04.2016.
+ * Created by wormer on 03.04.2016.
  */
 public class JoinGameScreen implements Screen {
 	final TapTank game;
 	OrthographicCamera camera;
 	List<String> ips;
 	List<Triplet<String, String, Integer>> servers;
-	LANScanner scanner;
+	com.dowlmox.taptank.Client.LANScanner scanner;
 
 	public JoinGameScreen(final TapTank game) {
 		this.game = game;
 		camera = new OrthographicCamera();
 		camera.setToOrtho(false, game.SCREEN_WIDTH, game.SCREEN_HEIGHT);
-		scanner = new LANScanner();
+		scanner = new com.dowlmox.taptank.Client.LANScanner();
 		ips = scanner.get_ip();
 	}
 
@@ -86,7 +89,7 @@ public class JoinGameScreen implements Screen {
 					game.setScreen(new MainMenuScreen(game));
 					dispose();
 				} else {
-					TextInput listener = new TextInput();
+					com.dowlmox.taptank.UI.TextInput listener = new com.dowlmox.taptank.UI.TextInput();
 					listener.setCallback(new TextInputCallback() {
 						@Override
 						public void text_input(String text) {

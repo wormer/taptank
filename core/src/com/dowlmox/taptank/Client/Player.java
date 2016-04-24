@@ -1,4 +1,4 @@
-package com.dowlmox.taptank;
+package com.dowlmox.taptank.Client;
 
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.graphics.Color;
@@ -6,16 +6,16 @@ import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
 
 /**
- * Created by User on 03.03.2016.
+ * Created by wormer on 03.03.2016.
  */
 public class Player {
 	Battlefield battlefield;
 	TextureRegion tank, tank_paint, missile, missile_paint, death;
 	int x, y, dir;
-	int score;
+	public int score;
 	int mx, my, mdir;
 	boolean fired, dead;
-	Color color;
+	public Color color;
 
 	public Player(Battlefield battlefield, TextureRegion tank, TextureRegion tank_paint, TextureRegion missile, TextureRegion missile_paint, TextureRegion death, Color color) {
 		this.battlefield = battlefield;

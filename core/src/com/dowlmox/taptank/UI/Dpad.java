@@ -1,11 +1,11 @@
-package com.dowlmox.taptank;
+package com.dowlmox.taptank.UI;
 
 import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.math.Vector3;
 
 /**
- * Created by User on 03.03.2016.
+ * Created by wormer on 03.03.2016.
  */
 public class Dpad {
 	int x, y;

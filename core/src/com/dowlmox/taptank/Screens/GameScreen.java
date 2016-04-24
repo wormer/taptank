@@ -1,4 +1,4 @@
-package com.dowlmox.taptank;
+package com.dowlmox.taptank.Screens;
 
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.InputAdapter;
@@ -10,9 +10,11 @@ import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.Sprite;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.math.Vector3;
+import com.dowlmox.taptank.*;
+import com.dowlmox.taptank.Client.Player;
 
 /**
- * Created by User on 11.03.2016.
+ * Created by wormer on 11.03.2016.
  */
 public class GameScreen implements Screen {
 	final TapTank game;
@@ -23,8 +25,8 @@ public class GameScreen implements Screen {
 	Sprite tank, tank_paint, missile, missile_paint;
 	private OrthographicCamera camera;
 	float cursorx, cursory;
-	Battlefield battlefield;
-	Dpad dpad;
+	com.dowlmox.taptank.Client.Battlefield battlefield;
+	com.dowlmox.taptank.UI.Dpad dpad;
 	Color color;
 
 	public GameScreen(TapTank application, String server_ip, Color color) {
@@ -53,8 +55,8 @@ public class GameScreen implements Screen {
 
 		map = new Texture(Gdx.files.internal("map.png"));
 
-		battlefield = new Battlefield(193, 7, 16, 16, map, tank, tank_paint, missile, missile_paint, death);
-		dpad = new Dpad(71, 71, arrows);
+		battlefield = new com.dowlmox.taptank.Client.Battlefield(193, 7, 16, 16, map, tank, tank_paint, missile, missile_paint, death);
+		dpad = new com.dowlmox.taptank.UI.Dpad(71, 71, arrows);
 		cursorx = 0;
 		cursory = 0;
 

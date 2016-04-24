@@ -1,4 +1,4 @@
-package com.dowlmox.taptank;
+package com.dowlmox.taptank.Server;
 
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.graphics.Color;
@@ -8,7 +8,7 @@ import java.util.HashMap;
 import java.util.Map;
 
 /**
- * Created by User on 03.03.2016.
+ * Created by wormer on 03.03.2016.
  */
 public class ServerBattlefield extends Thread {
 	int width, height;

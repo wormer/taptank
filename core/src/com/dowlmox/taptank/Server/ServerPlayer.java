@@ -1,11 +1,11 @@
-package com.dowlmox.taptank;
+package com.dowlmox.taptank.Server;
 
 import com.badlogic.gdx.graphics.Color;
 
 import java.util.Random;
 
 /**
- * Created by User on 03.03.2016.
+ * Created by wormer on 03.03.2016.
  */
 public class ServerPlayer {
 	ServerBattlefield battlefield;

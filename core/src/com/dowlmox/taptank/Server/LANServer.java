@@ -1,6 +1,5 @@
-package com.dowlmox.taptank;
+package com.dowlmox.taptank.Server;
 
-import com.badlogic.gdx.ApplicationAdapter;
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.Net.Protocol;
 import com.badlogic.gdx.graphics.Color;
@@ -8,6 +7,7 @@ import com.badlogic.gdx.net.ServerSocket;
 import com.badlogic.gdx.net.ServerSocketHints;
 import com.badlogic.gdx.net.Socket;
 import com.badlogic.gdx.utils.GdxRuntimeException;
+import com.dowlmox.taptank.Server.ServerPlayer;
 
 import java.io.BufferedReader;
 import java.io.IOException;
@@ -18,13 +18,13 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * Created by User on 12.03.2016.
+ * Created by wormer on 12.03.2016.
  */
 public class LANServer {
 	private ServerSocket server;
 	private String name;
 	private List<Socket> clients;
-	ServerBattlefield battlefield;
+	com.dowlmox.taptank.Server.ServerBattlefield battlefield;
 	private Map<String, Integer> remotes;
 
 	public LANServer() {
@@ -48,7 +48,7 @@ public class LANServer {
 	public void run(String server_name) {
 		this.name = server_name;
 		if (server != null) return;
-		battlefield = new ServerBattlefield(this, 16, 16);
+		battlefield = new com.dowlmox.taptank.Server.ServerBattlefield(this, 16, 16);
 		new Thread(new Runnable() {
 			@Override
 			public void run() {
@@ -116,13 +116,13 @@ public class LANServer {
 					Color color = new Color(Integer.valueOf(parts[1]));
 					Integer new_id = battlefield.add_player(color);
 					remotes.put(remote, new_id);
-					for (Map.Entry<Integer, ServerPlayer> entry: battlefield.players.entrySet()) {
+					for (Map.Entry<Integer, com.dowlmox.taptank.Server.ServerPlayer> entry: battlefield.players.entrySet()) {
 						Integer id = entry.getKey();
-						ServerPlayer player = entry.getValue();
+						com.dowlmox.taptank.Server.ServerPlayer player = entry.getValue();
 						send(client, "joined " + id + " " + String.valueOf(Color.rgba8888(player.color))+" "+player.x+" "+player.y+" "+player.dir);
 					}
 					send(client, "id " + new_id);
-					ServerPlayer new_player = battlefield.players.get(new_id);
+					com.dowlmox.taptank.Server.ServerPlayer new_player = battlefield.players.get(new_id);
 					for (Socket other: clients) {
 						if (other != client) {
 							send(other, "joined " + new_id + " " + String.valueOf(Color.rgba8888(new_player.color))+" "+new_player.x+" "+new_player.y+" "+new_player.dir);
@@ -132,7 +132,7 @@ public class LANServer {
 					int direction = Integer.valueOf(parts[1]);
 					Gdx.app.log("lan", String.valueOf(direction));
 					Integer id = remotes.get(remote);
-					ServerPlayer player = battlefield.players.get(id);
+					com.dowlmox.taptank.Server.ServerPlayer player = battlefield.players.get(id);
 					if (player == null || player.dead) return;
 					player.move(direction);
 					broadcast("position "+id+" "+player.x+" "+player.y+" "+player.dir);

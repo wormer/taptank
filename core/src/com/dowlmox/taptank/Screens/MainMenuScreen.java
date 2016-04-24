@@ -1,18 +1,14 @@
-package com.dowlmox.taptank;
+package com.dowlmox.taptank.Screens;
 
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.Screen;
-import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.GL20;
 import com.badlogic.gdx.graphics.OrthographicCamera;
-import com.badlogic.gdx.math.MathUtils;
 import com.badlogic.gdx.math.Vector3;
-
-import java.util.List;
-import java.util.Random;
+import com.dowlmox.taptank.TapTank;
 
 /**
- * Created by User on 11.03.2016.
+ * Created by wormer on 11.03.2016.
  */
 public class MainMenuScreen implements Screen {
 	final TapTank game;

@@ -1,19 +1,20 @@
-package com.dowlmox.taptank;
+package com.dowlmox.taptank.Screens;
 
 import com.badlogic.gdx.Gdx;
-import com.badlogic.gdx.Input;
 import com.badlogic.gdx.Screen;
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.GL20;
 import com.badlogic.gdx.graphics.OrthographicCamera;
 import com.badlogic.gdx.math.MathUtils;
 import com.badlogic.gdx.math.Vector3;
+import com.dowlmox.taptank.*;
+import com.dowlmox.taptank.UI.TextInputCallback;
 
 import java.util.List;
 import java.util.Random;
 
 /**
- * Created by User on 03.04.2016.
+ * Created by wormer on 03.04.2016.
  */
 public class StartGameScreen implements Screen {
 	final TapTank game;
@@ -26,7 +27,7 @@ public class StartGameScreen implements Screen {
 		this.game = game;
 		camera = new OrthographicCamera();
 		camera.setToOrtho(false, game.SCREEN_WIDTH, game.SCREEN_HEIGHT);
-		ips = new LANScanner().get_ip();
+		ips = new com.dowlmox.taptank.Client.LANScanner().get_ip();
 		server_name = "taptank";
 	}
 
@@ -74,7 +75,7 @@ public class StartGameScreen implements Screen {
 					}
 				} else {
 					final StartGameScreen screen = this;
-					TextInput listener = new TextInput();
+					com.dowlmox.taptank.UI.TextInput listener = new com.dowlmox.taptank.UI.TextInput();
 					listener.setCallback(new TextInputCallback(){
 						public void text_input(String text) {
 							screen.server_name = text;

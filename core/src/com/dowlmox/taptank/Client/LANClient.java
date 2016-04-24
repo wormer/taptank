@@ -1,4 +1,4 @@
-package com.dowlmox.taptank;
+package com.dowlmox.taptank.Client;
 
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.Net.Protocol;
@@ -11,11 +11,8 @@ import java.io.IOException;
 import java.io.InputStreamReader;
 
 /**
- * Created by User on 13.03.2016.
+ * Created by wormer on 13.03.2016.
  */
-interface LANCaller {
-	void client_received(LANClient client, String message);
-}
 
 public class LANClient {
 	Socket client;

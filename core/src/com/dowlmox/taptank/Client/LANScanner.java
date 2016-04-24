@@ -1,4 +1,6 @@
-package com.dowlmox.taptank;
+package com.dowlmox.taptank.Client;
+
+import com.dowlmox.taptank.Utils.Triplet;
 
 import java.net.Inet4Address;
 import java.net.InetAddress;
@@ -10,9 +12,9 @@ import java.util.Enumeration;
 import java.util.List;
 
 /**
- * Created by User on 21.03.2016.
+ * Created by wormer on 21.03.2016.
  */
-public class LANScanner implements LANCaller{
+public class LANScanner implements LANCaller {
 	List<LANClient> clients;
 	List<Triplet<String, String, Integer>> servers;
 
@@ -91,7 +93,7 @@ public class LANScanner implements LANCaller{
 		String label = message;
 		Integer latency = (int) Math.round(client.get_timer());
 		if (!servers.contains(label)) {
-			Triplet<String, String, Integer> server_info = new Triplet(ip, label, latency);
+			Triplet<String, String, Integer> server_info = new Triplet<String, String, Integer>(ip, label, latency);
 			servers.add(server_info);
 		}
 		client.dispose();

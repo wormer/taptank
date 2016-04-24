@@ -1,10 +1,9 @@
-package com.dowlmox.taptank;
+package com.dowlmox.taptank.UI;
 
 import com.badlogic.gdx.Input.TextInputListener;
-import com.badlogic.gdx.Screen;
 
 /**
- * Created by User on 04.04.2016.
+ * Created by wormer on 04.04.2016.
  */
 public class TextInput implements TextInputListener {
 	private TextInputCallback callback;

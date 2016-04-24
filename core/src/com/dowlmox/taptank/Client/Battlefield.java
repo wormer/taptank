@@ -1,4 +1,4 @@
-package com.dowlmox.taptank;
+package com.dowlmox.taptank.Client;
 
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.Texture;
@@ -8,7 +8,7 @@ import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import java.util.HashMap;
 
 /**
- * Created by User on 03.03.2016.
+ * Created by wormer on 03.03.2016.
  */
 public class Battlefield implements LANCaller {
 	int x, y;
@@ -19,7 +19,7 @@ public class Battlefield implements LANCaller {
 	TextureRegion missile;
 	TextureRegion missile_paint;
 	TextureRegion death;
-	HashMap<Integer, Player> players;
+	public HashMap<Integer, Player> players;
 
 	public Battlefield(int x, int y, int width, int height, Texture map, TextureRegion tank, TextureRegion tank_paint, TextureRegion missile, TextureRegion missile_paint, TextureRegion death) {
 		this.map = map;
