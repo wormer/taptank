@@ -4,6 +4,9 @@ import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.Screen;
 import com.badlogic.gdx.graphics.GL20;
 import com.badlogic.gdx.graphics.OrthographicCamera;
+import com.badlogic.gdx.graphics.Texture;
+import com.badlogic.gdx.graphics.g2d.Sprite;
+import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.math.Vector3;
 import com.dowlmox.taptank.TapTank;
 
@@ -13,9 +16,13 @@ import com.dowlmox.taptank.TapTank;
 public class MainMenuScreen implements Screen {
 	final TapTank game;
 	OrthographicCamera camera;
+	Texture logo_texture;
+	TextureRegion logo;
 
 	public MainMenuScreen(final TapTank game) {
 		this.game = game;
+		this.logo_texture = new Texture(Gdx.files.internal("header.png"));
+		this.logo = new Sprite(logo_texture, 0, 0, 660, 267);
 		camera = new OrthographicCamera();
 		camera.setToOrtho(false, game.SCREEN_WIDTH, game.SCREEN_HEIGHT);
 	}
@@ -29,8 +36,9 @@ public class MainMenuScreen implements Screen {
 		game.batch.setProjectionMatrix(camera.combined);
 
 		game.batch.begin();
+		game.batch.draw(logo, 63, 136.5f, 330, 133.5f);
 		game.font.setColor(1, 1, 1, 1);
-		game.font.draw(game.batch, "TapTank ver." + game.VERSION, 0, game.SCREEN_HEIGHT);
+		game.font.draw(game.batch, "v." + game.VERSION, 0, game.SCREEN_HEIGHT);
 		game.font.setColor(0, 1, 1, 1);
 		game.font.draw(game.batch, "START LAN GAME", 0, game.SCREEN_HEIGHT / 2);
 		game.font.setColor(1, 1, 0, 1);
