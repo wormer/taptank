@@ -5,6 +5,9 @@ import com.badlogic.gdx.Screen;
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.GL20;
 import com.badlogic.gdx.graphics.OrthographicCamera;
+import com.badlogic.gdx.graphics.Texture;
+import com.badlogic.gdx.graphics.g2d.Sprite;
+import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.math.MathUtils;
 import com.badlogic.gdx.math.Vector3;
 import com.dowlmox.taptank.*;
@@ -22,9 +25,11 @@ public class StartGameScreen implements Screen {
 	List<String> ips;
 	List<String> clients;
 	String server_name;
+	TextureRegion button_start;
 
-	public StartGameScreen(final TapTank game) {
+	public StartGameScreen(final TapTank game, Texture buttons_texture) {
 		this.game = game;
+		this.button_start = new Sprite(buttons_texture, 0, 256, 512, 256);
 		camera = new OrthographicCamera();
 		camera.setToOrtho(false, game.SCREEN_WIDTH, game.SCREEN_HEIGHT);
 		ips = new com.dowlmox.taptank.Client.LANScanner().get_ip();
@@ -54,7 +59,8 @@ public class StartGameScreen implements Screen {
 				game.font.draw(game.batch, "client: "+clients.get(i), game.SCREEN_WIDTH / 2, 24 + i*12);
 			}
 		} else {
-			game.font.draw(game.batch, "start server", game.SCREEN_WIDTH / 2, 12);
+			game.batch.setColor(1, 1, 1, 1);
+			game.batch.draw(this.button_start, 228, 0, 228, 104);
 		}
 		game.batch.end();
 

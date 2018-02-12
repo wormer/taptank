@@ -16,13 +16,17 @@ import com.dowlmox.taptank.TapTank;
 public class MainMenuScreen implements Screen {
 	final TapTank game;
 	OrthographicCamera camera;
-	Texture logo_texture;
-	TextureRegion logo;
+	Texture logo_texture, buttons_texture, buttons_texture_2;
+	TextureRegion logo, button_start, button_join;
 
 	public MainMenuScreen(final TapTank game) {
 		this.game = game;
 		this.logo_texture = new Texture(Gdx.files.internal("header.png"));
 		this.logo = new Sprite(logo_texture, 0, 0, 660, 267);
+		this.buttons_texture = new Texture(Gdx.files.internal("menu_buttons.png"));
+		this.button_start = new Sprite(buttons_texture, 0, 0, 512, 256);
+		this.button_join = new Sprite(buttons_texture, 0, 256, 512, 256);
+		this.buttons_texture_2 = new Texture(Gdx.files.internal("menu_buttons2.png"));
 		camera = new OrthographicCamera();
 		camera.setToOrtho(false, game.SCREEN_WIDTH, game.SCREEN_HEIGHT);
 	}
@@ -36,25 +40,24 @@ public class MainMenuScreen implements Screen {
 		game.batch.setProjectionMatrix(camera.combined);
 
 		game.batch.begin();
+		game.batch.setColor(1, 1, 1, 1);
 		game.batch.draw(logo, 63, 136.5f, 330, 133.5f);
 		game.font.setColor(1, 1, 1, 1);
 		game.font.draw(game.batch, "v." + game.VERSION, 0, game.SCREEN_HEIGHT);
-		game.font.setColor(0, 1, 1, 1);
-		game.font.draw(game.batch, "START LAN GAME", 0, game.SCREEN_HEIGHT / 2);
-		game.font.setColor(1, 1, 0, 1);
-		game.font.draw(game.batch, "JOIN LAN GAME", game.SCREEN_WIDTH/2, game.SCREEN_HEIGHT/2);
+		game.batch.draw(button_start, 0, 32, 228, 104);
+		game.batch.draw(button_join, 228, 32, 228, 104);
 		game.batch.end();
 
 		if (Gdx.input.justTouched()) {
 			Vector3 touchPos = new Vector3();
 			touchPos.set(Gdx.input.getX(), Gdx.input.getY(), 0);
 			camera.unproject(touchPos);
-			if (touchPos.y > game.SCREEN_HEIGHT / 3 && touchPos.y < 2 * game.SCREEN_HEIGHT / 3) {
+			if (touchPos.y < game.SCREEN_HEIGHT / 2) {
 				if (touchPos.x > game.SCREEN_WIDTH / 2) {
-					game.setScreen(new JoinGameScreen(game));
+					game.setScreen(new JoinGameScreen(game, buttons_texture_2));
 					dispose();
 				} else {
-					game.setScreen(new StartGameScreen(game));
+					game.setScreen(new StartGameScreen(game, buttons_texture_2));
 					dispose();
 				}
 			}

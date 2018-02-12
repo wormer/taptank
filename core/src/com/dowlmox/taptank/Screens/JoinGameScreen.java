@@ -5,6 +5,9 @@ import com.badlogic.gdx.Screen;
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.GL20;
 import com.badlogic.gdx.graphics.OrthographicCamera;
+import com.badlogic.gdx.graphics.Texture;
+import com.badlogic.gdx.graphics.g2d.Sprite;
+import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.math.MathUtils;
 import com.badlogic.gdx.math.Vector3;
 import com.dowlmox.taptank.*;
@@ -23,9 +26,11 @@ public class JoinGameScreen implements Screen {
 	List<String> ips;
 	List<Triplet<String, String, Integer>> servers;
 	com.dowlmox.taptank.Client.LANScanner scanner;
+	TextureRegion button_join;
 
-	public JoinGameScreen(final TapTank game) {
+	public JoinGameScreen(final TapTank game, Texture buttons_texture) {
 		this.game = game;
+		this.button_join = new Sprite(buttons_texture, 0, 0, 512, 256);
 		camera = new OrthographicCamera();
 		camera.setToOrtho(false, game.SCREEN_WIDTH, game.SCREEN_HEIGHT);
 		scanner = new com.dowlmox.taptank.Client.LANScanner();
@@ -53,7 +58,8 @@ public class JoinGameScreen implements Screen {
 				game.font.draw(game.batch, server.getB() + " (" + server.getA() + ") " + server.getC(), game.SCREEN_WIDTH / 2, game.SCREEN_HEIGHT - 12 - i * 12);
 			}
 			if (servers.size() > 0) {
-				game.font.draw(game.batch, "connect to server " + servers.get(0).getA(), game.SCREEN_WIDTH / 2, 12);
+				game.batch.setColor(1, 1, 1, 1);
+				game.batch.draw(this.button_join, 228, 0, 228, 104);
 			}
 		}
 		game.batch.end();
