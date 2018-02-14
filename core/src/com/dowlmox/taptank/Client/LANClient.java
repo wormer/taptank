@@ -68,6 +68,7 @@ public class LANClient {
 	}
 
 	public void dispose() {
+		if (client == null) return;
 		client.dispose();
 	}
 }
