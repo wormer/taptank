@@ -1,5 +1,7 @@
 package com.dowlmox.taptank.Client;
 
+import com.badlogic.gdx.Gdx;
+import com.badlogic.gdx.audio.Sound;
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
@@ -19,6 +21,7 @@ public class Battlefield implements LANCaller {
 	TextureRegion missile;
 	TextureRegion missile_paint;
 	TextureRegion death;
+	Sound sound_fire, sound_die;
 	public HashMap<Integer, Player> players;
 
 	public Battlefield(int x, int y, int width, int height, Texture map, TextureRegion tank, TextureRegion tank_paint, TextureRegion missile, TextureRegion missile_paint, TextureRegion death) {
@@ -32,11 +35,13 @@ public class Battlefield implements LANCaller {
 		this.y = y;
 		this.width = width;
 		this.height = height;
+		this.sound_fire = Gdx.audio.newSound(Gdx.files.internal("sounds/fire.mp3"));
+		this.sound_die = Gdx.audio.newSound(Gdx.files.internal("sounds/die.mp3"));
 		players = new HashMap<Integer, Player>();
 	}
 
 	public Player add_player(Integer id, Color color) {
-		Player player = new Player(this, tank, tank_paint, missile, missile_paint, death, color);
+		Player player = new Player(this, tank, tank_paint, missile, missile_paint, death, color, sound_fire, sound_die);
 		players.put(id, player);
 		return player;
 	}
@@ -69,6 +74,11 @@ public class Battlefield implements LANCaller {
 			int y = Integer.valueOf(parts[3]);
 			int dir = Integer.valueOf(parts[4]);
 			player.move_to(x, y, dir);
+		} else if (command.equals("fire")) {
+			int x = Integer.valueOf(parts[2]);
+			int y = Integer.valueOf(parts[3]);
+			int dir = Integer.valueOf(parts[4]);
+			player.fire(x, y, dir);
 		} else if (command.equals("missile")) {
 			if (parts[2].equals("-")) {
 				player.destroy_missile();

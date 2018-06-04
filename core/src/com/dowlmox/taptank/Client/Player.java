@@ -1,6 +1,7 @@
 package com.dowlmox.taptank.Client;
 
 import com.badlogic.gdx.Gdx;
+import com.badlogic.gdx.audio.Sound;
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
@@ -11,19 +12,22 @@ import com.badlogic.gdx.graphics.g2d.TextureRegion;
 public class Player {
 	Battlefield battlefield;
 	TextureRegion tank, tank_paint, missile, missile_paint, death;
+	Sound fire, die;
 	int x, y, dir;
 	public int score;
 	int mx, my, mdir;
 	boolean fired, dead;
 	public Color color;
 
-	public Player(Battlefield battlefield, TextureRegion tank, TextureRegion tank_paint, TextureRegion missile, TextureRegion missile_paint, TextureRegion death, Color color) {
+	public Player(Battlefield battlefield, TextureRegion tank, TextureRegion tank_paint, TextureRegion missile, TextureRegion missile_paint, TextureRegion death, Color color, Sound fire, Sound die) {
 		this.battlefield = battlefield;
 		this.tank = tank;
 		this.tank_paint = tank_paint;
 		this.missile = missile;
 		this.missile_paint = missile_paint;
 		this.death = death;
+		this.fire = fire;
+		this.die = die;
 		this.dir = 0;
 		Gdx.app.log("color", "color: r"+String.valueOf(color.r)+", g"+String.valueOf(color.g)+", b"+String.valueOf(color.b)+", a"+String.valueOf(color.a));
 		this.color = color;
@@ -42,6 +46,11 @@ public class Player {
 		this.dir = dir;
 	}
 
+	public void fire(int x, int y, int dir){
+		// todo: use these vars for audio pan or flash animation
+		fire.play();
+	}
+
 	public void move_missile_to(int mx, int my, int mdir){
 		this.fired = true;
 		this.mx = mx;
@@ -56,6 +65,7 @@ public class Player {
 	public void die(int x, int y) {
 		move_to(x, y);
 		dead = true;
+		die.play();
 	}
 
 	public void draw(int offsetX, int offsetY, SpriteBatch batch) {

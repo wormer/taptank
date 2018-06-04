@@ -57,14 +57,15 @@ public class ServerPlayer {
 		}
 	}
 
-	public void fire() {
-		if (dead) return;
-		if (fired) return;
+	public boolean fire() {
+		if (dead) return false;
+		if (fired) return false;
 		mx = x;
 		my = y;
 		mdir = dir;
 		mtime = MISSILE_DELAY;
 		fired = true;
+		return true;
 	}
 
 	public void destroy_missile() {

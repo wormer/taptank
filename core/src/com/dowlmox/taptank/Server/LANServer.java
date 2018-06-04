@@ -140,7 +140,9 @@ public class LANServer {
 					Integer id = remotes.get(remote);
 					ServerPlayer player = battlefield.players.get(id);
 					if (player == null || player.dead) return;
-					player.fire();
+					if (player.fire()) {
+						broadcast("fire "+id+" "+player.x+" "+player.y+" "+player.dir);
+					}
 				}
 			}
 		}).start();
