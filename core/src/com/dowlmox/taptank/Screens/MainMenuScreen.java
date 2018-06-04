@@ -16,11 +16,13 @@ import com.dowlmox.taptank.TapTank;
 public class MainMenuScreen implements Screen {
 	final TapTank game;
 	OrthographicCamera camera;
-	Texture logo_texture, buttons_texture, buttons_texture_2;
-	TextureRegion logo, button_start, button_join;
+	Texture logo_texture, buttons_texture, buttons_texture_2, menu_bg_texture;
+	TextureRegion logo, button_start, button_join, menu_bg;
 
 	public MainMenuScreen(final TapTank game) {
 		this.game = game;
+		this.menu_bg_texture = new Texture(Gdx.files.internal("menu_bg.png"));
+		this.menu_bg = new Sprite(menu_bg_texture, 0, 0, 912, 540);
 		this.logo_texture = new Texture(Gdx.files.internal("header.png"));
 		this.logo = new Sprite(logo_texture, 0, 0, 660, 267);
 		this.buttons_texture = new Texture(Gdx.files.internal("menu_buttons.png"));
@@ -41,6 +43,7 @@ public class MainMenuScreen implements Screen {
 
 		game.batch.begin();
 		game.batch.setColor(1, 1, 1, 1);
+		game.batch.draw(menu_bg, 0, 0, 456, 270);
 		game.batch.draw(logo, 63, 136.5f, 330, 133.5f);
 		game.font.setColor(1, 1, 1, 1);
 		game.font.draw(game.batch, "v." + game.VERSION, 0, game.SCREEN_HEIGHT);
