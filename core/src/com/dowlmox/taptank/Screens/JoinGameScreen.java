@@ -26,10 +26,12 @@ public class JoinGameScreen implements Screen {
 	List<String> ips;
 	List<Triplet<String, String, Integer>> servers;
 	com.dowlmox.taptank.Client.LANScanner scanner;
+	Texture menu_bg;
 	TextureRegion button_join;
 
 	public JoinGameScreen(final TapTank game, Texture buttons_texture) {
 		this.game = game;
+		this.menu_bg = new Texture(Gdx.files.internal("menu_bg2.png"));
 		this.button_join = new Sprite(buttons_texture, 0, 0, 512, 256);
 		camera = new OrthographicCamera();
 		camera.setToOrtho(false, game.SCREEN_WIDTH, game.SCREEN_HEIGHT);
@@ -46,6 +48,8 @@ public class JoinGameScreen implements Screen {
 		game.batch.setProjectionMatrix(camera.combined);
 
 		game.batch.begin();
+		game.batch.setColor(1, 1, 1, 1);
+		game.batch.draw(menu_bg, 0, 0);
 		game.font.setColor(1, 1, 0, 1);
 		game.font.draw(game.batch, "JOIN LAN GAME", 0, game.SCREEN_HEIGHT);
 		game.font.draw(game.batch, "click to enter server ip", 0, game.SCREEN_HEIGHT - 24);
@@ -58,7 +62,6 @@ public class JoinGameScreen implements Screen {
 				game.font.draw(game.batch, server.getB() + " (" + server.getA() + ") " + server.getC(), game.SCREEN_WIDTH / 2, game.SCREEN_HEIGHT - 12 - i * 12);
 			}
 			if (servers.size() > 0) {
-				game.batch.setColor(1, 1, 1, 1);
 				game.batch.draw(this.button_join, 228, 0, 228, 104);
 			}
 		}

@@ -25,10 +25,12 @@ public class StartGameScreen implements Screen {
 	List<String> ips;
 	List<String> clients;
 	String server_name;
+	Texture menu_bg;
 	TextureRegion button_start;
 
 	public StartGameScreen(final TapTank game, Texture buttons_texture) {
 		this.game = game;
+		this.menu_bg = new Texture(Gdx.files.internal("menu_bg2.png"));
 		this.button_start = new Sprite(buttons_texture, 0, 256, 512, 256);
 		camera = new OrthographicCamera();
 		camera.setToOrtho(false, game.SCREEN_WIDTH, game.SCREEN_HEIGHT);
@@ -45,6 +47,8 @@ public class StartGameScreen implements Screen {
 		game.batch.setProjectionMatrix(camera.combined);
 
 		game.batch.begin();
+		game.batch.setColor(1, 1, 1, 1);
+		game.batch.draw(menu_bg, 0, 0);
 		game.font.setColor(0, 1, 1, 1);
 		game.font.draw(game.batch, "START LAN GAME", 0, game.SCREEN_HEIGHT);
 		game.font.draw(game.batch, "[ MAIN MENU ]", 0, 13);
@@ -59,7 +63,6 @@ public class StartGameScreen implements Screen {
 				game.font.draw(game.batch, "client: "+clients.get(i), game.SCREEN_WIDTH / 2, 24 + i*12);
 			}
 		} else {
-			game.batch.setColor(1, 1, 1, 1);
 			game.batch.draw(this.button_start, 228, 0, 228, 104);
 		}
 		game.batch.end();
