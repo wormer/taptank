@@ -19,7 +19,7 @@ import com.dowlmox.taptank.Client.Player;
 public class GameScreen implements Screen {
 	final TapTank game;
 
-	Texture bg;
+	Texture bg, fg;
 	Texture texture, arrows, tanks, missiles, map;
 	TextureRegion region;
 	Sprite tank, tank_paint, missile, missile_paint;
@@ -37,6 +37,7 @@ public class GameScreen implements Screen {
 		camera.setToOrtho(false, game.SCREEN_WIDTH, game.SCREEN_HEIGHT);
 
 		bg = new Texture(Gdx.files.internal("bg.png"));
+		fg = new Texture(Gdx.files.internal("fg.png"));
 
 		texture = new Texture(Gdx.files.internal("sprites.png"));
 		region = new TextureRegion(texture, 16, 0, 1, 1);
@@ -122,6 +123,8 @@ public class GameScreen implements Screen {
 		dpad.draw(game.batch);
 		game.batch.setColor(1, 0, 0, 1);
 		game.batch.draw(region, cursorx, cursory);
+		game.batch.setColor(1, 1, 1, 1);
+		game.batch.draw(fg, 0, 0);
 		game.batch.end();
 
 	}
